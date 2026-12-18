@@ -80,6 +80,11 @@ krawędzi. Trzy stłuczki i zmiana skończona. Kot Sablé sprząta — i czasem 
 - EN: `Daily challenge: the same shift for everyone, one scored try a day, with its own leaderboard. 11 achievements, leaderboards and trophies right on the title screen, a short tutorial for your first shift, lifetime stats, and much more feedback - score pops, streaks, a shaking screen when cups break.`
 - PL: `Wyzwanie dnia: ta sama zmiana dla wszystkich, jedna punktowana próba dziennie i osobny ranking. 11 osiągnięć, ranking i trofea prosto z ekranu tytułowego, krótki samouczek na pierwszą zmianę, statystyki i dużo więcej reakcji gry - punkty nad tacą, serie, drżący ekran przy stłuczce.`
 
+## Release notes 1.3.0 (draft)
+
+- EN: `The café comes alive: rain and winter snow on the glass, passing headlights, a night that moves on as you level up. New: golden cups, power cuts lit by lightning, tips left on the counter. Three daily tasks, a day streak and four cup sets to unlock, four new achievements, and you can share your daily challenge score.`
+- PL: `Kawiarnia ożyła: deszcz i zimowy śnieg na szybie, światła aut, noc mijająca z kolejnymi poziomami. Nowości: złote kubki, awarie prądu rozświetlane błyskawicami, napiwki na ladzie. Trzy zadania dnia, seria dni i cztery zestawy kubków do odblokowania, cztery nowe osiągnięcia i udostępnianie wyniku wyzwania dnia.`
+
 ## Publishing the privacy policy
 
 GitHub Pages from the repo's `docs/` folder is enough (Settings → Pages → Deploy from branch →

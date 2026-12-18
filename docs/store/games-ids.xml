@@ -27,6 +27,14 @@
   <string name="achievement_orders_50" translatable="false">CgkIqdXDkJ0GEAIQDw</string>
   <!--achievement Paprika tamer-->
   <string name="achievement_paprika_tamer" translatable="false">CgkIqdXDkJ0GEAIQEA</string>
+  <!--achievement Golden cup-->
+  <string name="achievement_golden_cup" translatable="false">CgkIqdXDkJ0GEAIQEg</string>
+  <!--achievement Lights out-->
+  <string name="achievement_lights_out" translatable="false">CgkIqdXDkJ0GEAIQEw</string>
+  <!--achievement Regular-->
+  <string name="achievement_regular" translatable="false">CgkIqdXDkJ0GEAIQFA</string>
+  <!--achievement Full cupboard-->
+  <string name="achievement_full_cupboard" translatable="false">CgkIqdXDkJ0GEAIQFQ</string>
   <!--leaderboard Night Café · Mode A-->
   <string name="leaderboard_night_caf__mode_a" translatable="false">CgkIqdXDkJ0GEAIQAw</string>
   <!--leaderboard Night Café · Mode B-->

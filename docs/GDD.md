@@ -122,6 +122,27 @@ Nocna kawiarnia w deszczowym mieście. Barista **Miro** łapie na tacę kubki zj
 - **Statystyki** pod top 10 (zmiany, kubki, najdłuższa seria, najwyższy poziom); karteczka skina mówi,
   co odblokowuje następny.
 
+### 2.11 Żywa kawiarnia i powód, żeby wrócić (od 1.3.0)
+- **Otoczenie:** na szybie ekranu deszcz (od grudnia do lutego śnieg, według daty w telefonie), światła
+  przejeżdżających aut, mruganie lamp. Noc mija z poziomami: wieczór (1–2), burza (3–5), głęboka noc (6–8),
+  świt (od 9) — zmienia się odcień i gęstość opadu.
+- **Złoty kubek** (od poz. 3, oba tryby): 4 % zwykłych kubków, o 20 % szybszy, wart 5 złapań; złapany przy
+  jednej plamie do końca ściera jedną. Przepuszczony nie daje plamy. Ma poświatę; Miro się cieszy.
+- **Awaria prądu** (od poz. 6): 8 s ciemności co ok. 90 s, kubki widać słabo, co dwie sekundy błyskawica
+  pokazuje wszystko na moment. Nie nakłada się na straszną dziesiątkę ani godzinę szczytu.
+- **Napiwek** (od poz. 2): co 20–35 s moneta przy jednym z czterech miejsc Miro, leży 6 s; stanięcie tam
+  daje 3 punkty. Bez kary za pominięcie.
+- **Zadania dnia** (karteczka ZADANIA): trzy dziennie, te same dla wszystkich (ziarno z daty UTC), po jednym
+  z trzech progów trudności (`Services/DailyMissions.cs`). Postęp sumuje się między zmianami, poza serią,
+  wynikiem i poziomem, które liczą się z najlepszej zmiany. Wykonane zadanie ogłasza baner w trakcie zmiany.
+- **Seria dni:** kolejne dni z co najmniej jednym wykonanym zadaniem.
+- **Zestawy kubków** (wiersz KUBKI w MENU i na stronie zadań): porcelana po 5 zadaniach, emalia po 15,
+  złoty po 30, zimowy za serię 3 dni zimą. Działają w obu trybach; w trybie B kolor zamówienia zostaje.
+- **Udostępnij** wynik wyzwania dnia (systemowe okno Androida) i **prośba o ocenę** w Sklepie: po 5 zmianach,
+  przy wyniku co najmniej równym rekordowi, raz na wersję.
+- **Osiągnięcia:** Złoty kubek, Po ciemku, Stały bywalec (7 dni serii), Pełny kredens (razem 15).
+- W demie i samouczku nowości nie występują; wyzwanie dnia ma je z tego samego ziarna co reszta zmiany.
+
 ## 3. Tryby
 
 - **Tryb A (Zmiana dzienna):** wszystkie kubki łapiemy. Zasady jak wyżej.

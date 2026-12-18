@@ -78,12 +78,12 @@ angielsku; polską wersję dodaje się potem jako tłumaczenie. Ikony 512×512 (
 | Level 5 | Reach level 5. | level_5.png | zwykłe | 10 | Poziom 5 / Dojdź do poziomu 5. |
 | Orders 50 | Score 50 points in mode B. | orders_50.png | zwykłe | 10 | Zamówienia 50 / Zdobądź 50 punktów w trybie B. |
 | Paprika tamer | Shoo Paprika off the stool 10 times. | paprika_tamer.png | **wielostopniowe, 10 kroków** | 15 | Pogromca Papriki / Przegoń Paprikę ze stołka 10 razy. |
-| Golden cup | Catch a golden cup. | golden_cup.png (do zrobienia, etap 4) | zwykłe | 10 | Złoty kubek / Złap złoty kubek. |
-| Lights out | Sit out a blackout without breaking a cup. | lights_out.png (do zrobienia) | zwykłe | 15 | Po ciemku / Przetrwaj awarię prądu bez stłuczonego kubka. |
-| Regular | Finish a daily task 7 days in a row. | regular.png (do zrobienia) | zwykłe | 20 | Stały bywalec / Wykonuj zadanie dnia przez 7 dni z rzędu. |
-| Full cupboard | Unlock every cup set. | full_cupboard.png (do zrobienia) | zwykłe | 30 | Pełny kredens / Odblokuj wszystkie zestawy kubków. |
+| Golden cup | Catch a golden cup. | golden_cup.png | zwykłe | 10 | Złoty kubek / Złap złoty kubek. |
+| Lights out | Sit out a blackout without breaking a cup. | lights_out.png | zwykłe | 15 | Po ciemku / Przetrwaj awarię prądu bez stłuczonego kubka. |
+| Regular | Finish a daily task 7 days in a row. | regular.png | zwykłe | 20 | Stały bywalec / Wykonuj zadanie dnia przez 7 dni z rzędu. |
+| Full cupboard | Unlock every cup set. | full_cupboard.png | zwykłe | 30 | Pełny kredens / Odblokuj wszystkie zestawy kubków. |
 
-Razem 160 punktów (limit 2000, każda wartość wielokrotnością 5). Kolejność na liście jak w tabeli.
+Razem 235 punktów (limit 2000, każda wartość wielokrotnością 5). Kolejność na liście jak w tabeli.
 Potem: *Osiągnięcia* → **Pobierz zasoby → Android (XML)** → wklej Claude'owi (zastąpi
 `docs/store/games-ids.xml`, dalej `NightCafe → Apply Play Games Resources`) i **opublikuj** zmiany w usługach
 gier. Przed publikacją osiągnięcia działają tylko dla testerów.
