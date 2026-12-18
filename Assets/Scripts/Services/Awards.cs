@@ -14,6 +14,11 @@ namespace NightCafe.Services
         Level5,
         ModeB50,
         PaprikaShooed,
+        /// <summary>1.3.0: caught a golden cup; sat out a blackout without a stain; a 7-day mission streak; every cup set.</summary>
+        GoldenCup,
+        LightsOut,
+        Regular,
+        FullCupboard,
         Count
     }
 
@@ -21,6 +26,9 @@ namespace NightCafe.Services
     {
         /// <summary>Steps of the one incremental achievement: shoo Paprika off the stool this many times.</summary>
         public const int PaprikaSteps = 10;
+
+        /// <summary>Days of the mission streak that make a Regular.</summary>
+        public const int RegularDays = 7;
 
         /// <summary>
         /// Which achievement a resource constant from the Play Console XML is ("achievement_score_100"
@@ -60,6 +68,17 @@ namespace NightCafe.Services
                 case "zam_wienia_50": award = Award.ModeB50; break;
                 case "paprika_tamer":
                 case "pogromca_papriki": award = Award.PaprikaShooed; break;
+                case "golden_cup":
+                case "zloty_kubek":
+                case "z_oty_kubek": award = Award.GoldenCup; break;
+                case "lights_out":
+                case "po_ciemku": award = Award.LightsOut; break;
+                case "regular":
+                case "staly_bywalec":
+                case "sta_y_bywalec": award = Award.Regular; break;
+                case "full_cupboard":
+                case "pelny_kredens":
+                case "pe_ny_kredens": award = Award.FullCupboard; break;
                 default: return false;
             }
 

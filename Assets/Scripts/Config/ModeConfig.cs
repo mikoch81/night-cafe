@@ -151,6 +151,29 @@ namespace NightCafe.Config
         public int frenzyStepGap = 2;
         [Tooltip("Meanwhile the other machines keep at most this many cups on screen.")]
         public int frenzyOtherCups = 1;
+
+        [Header("1.3.0: blackout, golden cup, tips")]
+        [Tooltip("From this level on the power goes out now and then; lightning shows the café for a moment.")]
+        public int blackoutFromLevel = 6;
+        public float firstBlackoutDelay = 25f;
+        public float blackoutSeconds = 8f;
+        [Tooltip("Seconds from the end of one blackout to the next.")]
+        public float blackoutGap = 90f;
+        [Tooltip("From this level on an ordinary cup is now and then golden.")]
+        public int goldenFromLevel = 3;
+        [Range(0f, 0.2f)] public float goldenChance = 0.04f;
+        [Tooltip("A golden cup is worth this many ordinary catches.")]
+        public int goldenWorth = 5;
+        [Tooltip("Its step time x this (0.8 = 20 % faster).")]
+        [Range(0.5f, 1f)] public float goldenStepFactor = 0.8f;
+        [Tooltip("From this level on a guest now and then leaves a tip at one of Miro's four spots.")]
+        public int tipFromLevel = 2;
+        public float tipGapMin = 20f;
+        public float tipGapMax = 35f;
+        [Tooltip("Seconds a tip waits before the guest takes it back.")]
+        public float tipStaySeconds = 6f;
+        public int tipPoints = 3;
+
         [Tooltip("A creaking ladder breaks if Miro stands on it this long without stepping off.")]
         public float ladderCreakSeconds = 6f;
         public float ladderBreakAfterSeconds = 2f;
@@ -172,7 +195,7 @@ namespace NightCafe.Config
             ladderRepairPresses, ladderToppledMaxSeconds, catOnLadderSeconds, eventIntroDelay,
             quietFromLevel, quietPoints, quietGapMinPoints, quietGapMaxPoints,
             frenzyFromLevel, firstFrenzyDelay, frenzySeconds, frenzyGap, frenzyGapShrinkPerLevel, frenzyGapMin,
-            frenzyBreather);
+            frenzyBreather, blackoutFromLevel, firstBlackoutDelay, blackoutSeconds, blackoutGap);
 
         /// <summary>How much faster the wild machine fires at `level`: it gets worse with every level.</summary>
         public float FrenzyStepFactorAt(int level) =>

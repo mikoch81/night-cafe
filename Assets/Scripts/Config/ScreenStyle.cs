@@ -68,6 +68,12 @@ namespace NightCafe.Config
         [Header("Café troublemakers (1.1.0) - optional; without them Sablé stands in")]
         [Tooltip("Miro shooing a cat with a tea towel: over his head, then whipped forward.")]
         public Sprite baristaShooA;
+        [Tooltip("1.3.0, optional: Miro reaching for a tip, cheering at a golden cup, ducking from lightning.")]
+        public Sprite baristaCoin;
+        public Sprite baristaCheer;
+        public Sprite baristaFlinch;
+        [Tooltip("1.3.0, optional: the painted tip coin; without it the scene's plain gold disc stays.")]
+        public Sprite tipCoin;
         public Sprite baristaShooB;
         [Tooltip("Paprika, the ginger stray who naps on the stools: trot A/B, lounging, thrown.")]
         public Sprite strayTrotA;
@@ -158,6 +164,22 @@ namespace NightCafe.Config
         public float stainScale = 1f;
         public float machineHeadScale = 1f;
         public float brokenCupScale = 1f;
+
+        [Tooltip("1.3.0 cup sets: CupSetStride sprites per set after the classic one (catalogue order) - the order colours, then the Mode A cup.")]
+        public Sprite[] cupSets = new Sprite[0];
+        [Tooltip("1.3.0: the soft glow behind a golden cup.")]
+        public Sprite cupGlow;
+
+        public const int CupSetStride = 5;
+        /// <summary>The slot of a set's Mode A cup; slots below it are the order colours.</summary>
+        public const int ModeACup = CupSetStride - 1;
+
+        /// <summary>A cup of set `set` (CupSetCatalog index); null for the classic set or a missing sprite.</summary>
+        public Sprite SetCup(int set, int slot)
+        {
+            int index = (set - 1) * CupSetStride + slot;
+            return set > 0 && slot >= 0 && slot < CupSetStride && index < cupSets.Length ? cupSets[index] : null;
+        }
 
         public Sprite CupFor(int colour)
         {

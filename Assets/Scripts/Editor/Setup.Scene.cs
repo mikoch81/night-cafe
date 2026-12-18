@@ -56,6 +56,8 @@ namespace NightCafe.EditorTools
             StainStripView stains = BuildStains(screenRoot, laneConfig, modeConfigs[0].maxStains);
             (FlashFx neon, FlashFx dim) = BuildScreenFx(screenRoot);
             SpriteSequenceFx neonCat = BuildNeonCat(screenRoot, laneConfig);
+            WindowLifeView windowLife = BuildWindowLife(screenRoot);
+            SpriteRenderer tipCoin = BuildTipCoin(screenRoot);
             OrderPanelView orderPanel = BuildOrderPanel(screenRoot, laneConfig, monoFont);
             (HudView hud, TitleToggleView toggles, ClockWidget clock, TitleProps titleProps) = BuildHud(screenRoot, monoFont);
             ScreenStyleApplier styleApplier = BuildStyleApplier(screenRoot, laneConfig, planks, steps, barista, cat, stains, brokenFx, orderPanel,
@@ -112,6 +114,8 @@ namespace NightCafe.EditorTools
                 so.FindProperty("neonFlash").objectReferenceValue = neon;
                 so.FindProperty("screenDim").objectReferenceValue = dim;
                 so.FindProperty("neonCat").objectReferenceValue = neonCat;
+                so.FindProperty("windowLife").objectReferenceValue = windowLife;
+                so.FindProperty("tipCoin").objectReferenceValue = tipCoin;
                 so.FindProperty("titleToggles").objectReferenceValue = toggles;
                 so.FindProperty("audioService").objectReferenceValue = audioService;
                 so.FindProperty("pointer").objectReferenceValue = pointer;
@@ -368,6 +372,156 @@ namespace NightCafe.EditorTools
             SetSerialized(dim, so => so.FindProperty("spriteRenderer").objectReferenceValue = dimRenderer);
 
             return (neon, dim);
+        }
+
+        /// <summary>
+        /// 1.3.0: weather on the window glass, passing headlights, lamp flicker and the night's
+        /// wash (WindowLifeView). The lamp positions are the pendant lamps painted into bg.png.
+        /// </summary>
+        static WindowLifeView BuildWindowLife(Transform screenRoot)
+        {
+            Transform root = Child("WindowLife", screenRoot.Find("ScreenFx")).transform;
+            Sprite pixel = WhitePixelSprite();
+            Sprite glow = SoftGlowSprite();
+
+            SpriteRenderer Quad(string name, Sprite sprite, int order, Color color, Vector3 scale, Vector2 at = default)
+            {
+                var go = Child(name, root, at);
+                go.transform.localScale = scale;
+                var renderer = go.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprite;
+                renderer.color = color;
+                SetSorting(renderer, Core.SortingLayers.ScreenFx, order);
+                return renderer;
+            }
+
+            var full = new Vector3(12.72f, 8.92f, 1f);
+            SpriteRenderer tint = Quad("NightTint", pixel, 4, Color.clear, full);
+            SpriteRenderer flash = Quad("Lightning", pixel, 7, Color.clear, full);
+            flash.enabled = false;
+            SpriteRenderer sweep = Quad("Headlights", glow, 6, new Color(1f, 0.9f, 0.7f, 0.08f), new Vector3(3f, 16f, 1f));
+            sweep.transform.localRotation = Quaternion.Euler(0f, 0f, -14f);
+            sweep.enabled = false;
+
+            var lamps = new[]
+            {
+                Quad("LampGlowLeft", glow, 1, new Color(1f, 0.85f, 0.6f, 0.1f), new Vector3(2.6f, 2.6f, 1f), new Vector2(-5.44f, 1.75f)),
+                Quad("LampGlowRight", glow, 1, new Color(1f, 0.85f, 0.6f, 0.1f), new Vector3(2.6f, 2.6f, 1f), new Vector2(5.64f, 1.95f))
+            };
+
+            var drops = new SpriteRenderer[40];
+            for (int i = 0; i < drops.Length; i++)
+                drops[i] = Quad($"Drop_{i}", pixel, 6, Color.white, Vector3.one);
+
+            var view = root.gameObject.AddComponent<WindowLifeView>();
+            SetSerialized(view, so =>
+            {
+                so.FindProperty("tint").objectReferenceValue = tint;
+                so.FindProperty("flash").objectReferenceValue = flash;
+                so.FindProperty("sweep").objectReferenceValue = sweep;
+                SetArray(so.FindProperty("lampGlows"), lamps);
+                SetArray(so.FindProperty("drops"), drops);
+            });
+            return view;
+        }
+
+        /// <summary>1.3.0: the tip a guest leaves at one of Miro's spots; the game loop places and shows it.</summary>
+        static SpriteRenderer BuildTipCoin(Transform screenRoot)
+        {
+            var go = Child("TipCoin", screenRoot);
+            go.transform.localScale = Vector3.one * 0.5f;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = CoinSprite();
+            renderer.enabled = false;
+            SetSorting(renderer, Core.SortingLayers.Segments, 40);
+            return renderer;
+        }
+
+        /// <summary>A gold disc with an inked rim and a highlight, one unit across.</summary>
+        static Sprite CoinSprite()
+        {
+            const string path = SettingsDir + "/TipCoin.png";
+            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (existing != null)
+                return existing;
+
+            const int size = 64;
+            var ink = new Color(0.16f, 0.10f, 0.06f);
+            var gold = new Color(1f, 0.80f, 0.22f);
+            var shine = new Color(1f, 0.95f, 0.65f);
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f);
+                float d = p.magnitude / (size / 2f);
+                Color c = d > 1f ? Color.clear
+                    : d > 0.86f ? ink
+                    : d > 0.62f && d < 0.70f ? Color.Lerp(gold, ink, 0.45f)
+                    : Vector2.Distance(p, new Vector2(-8f, 9f)) < 7f ? shine
+                    : gold;
+                texture.SetPixel(x, y, c);
+            }
+
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = size;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
+        }
+
+        static void SetArray(SerializedProperty array, UnityEngine.Object[] items)
+        {
+            array.arraySize = items.Length;
+            for (int i = 0; i < items.Length; i++)
+                array.GetArrayElementAtIndex(i).objectReferenceValue = items[i];
+        }
+
+        /// <summary>A 64 px radial falloff, one unit across: lamp glows and the headlight sweep.</summary>
+        static Sprite SoftGlowSprite()
+        {
+            const string path = SettingsDir + "/SoftGlow.png";
+            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (existing != null)
+                return existing;
+
+            const int size = 64;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float d = Vector2.Distance(new Vector2(x + 0.5f, y + 0.5f), new Vector2(size / 2f, size / 2f)) / (size / 2f);
+                float a = Mathf.Clamp01(1f - d);
+                texture.SetPixel(x, y, new Color(1f, 1f, 1f, a * a));
+            }
+
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = size;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         /// <summary>Rollover 999 (GDD 2.7): six neon_cat frames on the ScreenFX layer.</summary>

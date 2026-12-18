@@ -52,6 +52,8 @@ namespace NightCafe.Core
         [SerializeField] FlashFx neonFlash;
         [SerializeField] FlashFx screenDim;
         [SerializeField] SpriteSequenceFx neonCat;
+        [SerializeField] WindowLifeView windowLife; // 1.3.0: weather on the glass, the night moving on
+        [SerializeField] SpriteRenderer tipCoin;    // 1.3.0: the tip a guest left at one of Miro's spots
         [SerializeField] ClockWidget clock;
         [SerializeField] TitleToggleView titleToggles;
         [SerializeField] AudioService audioService;
@@ -119,6 +121,11 @@ namespace NightCafe.Core
         float _frenzyShriek;
         ShiftEvent _pendingBump;    // Noir is on his way to a stool; the mishap lands with his shove
         int _pendingSide;
+        bool _blackout;             // 1.3.0: the power is out; lightning shows the café for a moment
+        float _blackoutLeft;
+        float _blackoutNextFlash;
+        float _blackoutReveal;      // 1 = lit (the lights just went, or lightning), 0 = dark
+        TipJar _tips;
         LanePosition? _climbTarget; // Miro is on his way up an askew ladder: in no slot until he arrives
         float _climbLeft;
 
@@ -171,6 +178,7 @@ namespace NightCafe.Core
 
             ConfigureMode(_profile.SelectedMode);
             ApplySkin();
+            ApplyCupSet();
             ApplyScreenStyle();
             hud.Relocalize();
         }
@@ -331,6 +339,7 @@ namespace NightCafe.Core
             _events = new ShiftEventDirector(_config.Events, _eventRng);
             _ladders = new LadderService(_config.Events);
             _quiet = new QuietSpellDirector(_config.Events, _eventRng);
+            _tips = new TipJar(_config.tipGapMin, _config.tipGapMax, _config.tipStaySeconds, _eventRng);
             _quips ??= new BaristaQuips(_eventRng);
             spawner.LaneClosed = lane => _ladders.LaneClosed(lane);
 
@@ -417,6 +426,19 @@ namespace NightCafe.Core
                 SyncCloudProfile();
             });
         }
+        const float BlackoutDark = 0.84f;
+        static readonly Vector2 TipOffset = new(0f, -0.35f);
+        const float EventPoseSeconds = 0.6f; // 1.3.0: Miro's reach, cheer and flinch
+        Sprite _plainCoin;
+        int _shiftTips;
+        int _shiftGolden;
+        int _shiftShooed;
+        int _shiftRepaired;
+        int _shiftBlackouts;
+        int _blackoutStains;
+        int _shareScore;
+        readonly List<string> _newCupSets = new();
+
         const float ShakeSeconds = 0.15f;
         const float ShakeAmplitude = 0.06f;
         float _shakeLeft;
@@ -527,6 +549,14 @@ namespace NightCafe.Core
             if (press.Lane.HasValue)
                 deviceShell.Press(press.Lane.Value);
 
+            if (State == GameState.GameOver && press.HasScreenPosition && pointer != null
+                && pointer.TryLcdPoint(press.ScreenPosition, out Vector3 onCard) && hud.ShareHit(onCard))
+            {
+                audioService.Play(GameSfx.LeverClick);
+                AndroidSheets.Share(Loc.F(Txt.ShareText, _shareScore, AndroidSheets.StoreLink));
+                return;
+            }
+
             // On the result screen the lever still flips the mode, and takes you to the title in it.
             if (State == GameState.GameOver && LeverPressed(press))
             {
@@ -589,6 +619,7 @@ namespace NightCafe.Core
                     audioService.Play(GameSfx.CatHiss);
                     RenderLadder(side);
                     Say(Quip.CatShooed);
+                    _shiftShooed++;
                     if (!IsDemo)
                         OnlineScores.Backend.Increment(Award.PaprikaShooed, 1);
                     break;
@@ -599,7 +630,10 @@ namespace NightCafe.Core
                     audioService.Play(GameSfx.LadderKnock);
                     RenderLadder(side);
                     if (press == LadderPress.Repaired)
+                    {
+                        _shiftRepaired++;
                         Say(Quip.LadderRepaired);
+                    }
                     break;
             }
         }
@@ -636,6 +670,7 @@ namespace NightCafe.Core
         {
             if (_tutorial)
                 UpdateTutorial();
+            UpdateMissions();
             if (_climbTarget.HasValue)
             {
                 _climbLeft -= dt;
@@ -670,11 +705,107 @@ namespace NightCafe.Core
             if (_frenzy)
                 UpdateFrenzy(dt);
 
+            if (_blackout)
+                UpdateBlackout(dt);
+
             UpdateQuietSpell();
+            UpdateTips(dt);
 
             if (State == GameState.Playing)
                 StartEvent(_events.Tick(dt, _level, _ladders.AnyActive || _pendingBump != ShiftEvent.None, _rush,
-                    _quiet.Active, BaristaUpSide() >= 0, _frenzy));
+                    _quiet.Active, BaristaUpSide() >= 0, _frenzy, _blackout));
+        }
+
+        /// <summary>
+        /// 1.3.0 blackout (level 6+): the lights go out for a few seconds. The café stays just
+        /// visible, and every couple of seconds lightning shows it clearly for a moment.
+        /// </summary>
+        void StartBlackout()
+        {
+            _blackout = true;
+            _blackoutStains = _penalty.Stains;
+            _blackoutLeft = _config.blackoutSeconds;
+            _blackoutReveal = 1f;
+            _blackoutNextFlash = 2f;
+            if (windowLife != null)
+                windowLife.Lightning();
+            audioService.Play(GameSfx.LadderBreak);
+            _haptics.Pattern(HapticPatterns.Pulses(2, audioConfig.missHapticMs, 60));
+            hud.SetCountdown(Txt.Blackout, Mathf.CeilToInt(_blackoutLeft));
+            Say(Quip.BlackoutStart);
+            barista.ShowFlinchPose(EventPoseSeconds);
+        }
+
+        void UpdateBlackout(float dt)
+        {
+            _blackoutLeft -= dt;
+            _blackoutReveal = Mathf.MoveTowards(_blackoutReveal, 0f, dt / 0.7f);
+            _blackoutNextFlash -= dt;
+            if (_blackoutNextFlash <= 0f)
+            {
+                _blackoutNextFlash = Random.Range(1.8f, 2.6f); // cosmetic timing: not the shift's seeded dice
+                _blackoutReveal = 1f;
+                if (windowLife != null)
+                    windowLife.Lightning();
+            }
+
+            screenDim.Hold(Mathf.Lerp(BlackoutDark, 0.15f, _blackoutReveal));
+            hud.SetCountdown(Txt.Blackout, Mathf.Max(0, Mathf.CeilToInt(_blackoutLeft)));
+            if (_blackoutLeft <= 0f)
+                EndBlackout();
+        }
+
+        void EndBlackout()
+        {
+            if (!_blackout)
+                return;
+
+            if (_blackoutLeft <= 0f) // sat out to the end, not cut short by the end of the shift
+            {
+                _shiftBlackouts++;
+                if (_penalty.Stains <= _blackoutStains)
+                    Grant(Award.LightsOut);
+            }
+
+            Say(Quip.BlackoutEnd); // quiet after the shift: Say only talks in live play
+            _blackout = false;
+            screenDim.Clear();
+            hud.SetCountdown(Txt.Blackout, -1);
+            _events.BlackoutEnded();
+        }
+
+        /// <summary>1.3.0: a tip waits at one of Miro's spots; standing there picks it up.</summary>
+        void UpdateTips(float dt)
+        {
+            if (tipCoin == null || _tips == null || IsDemo || _tutorial || State != GameState.Playing
+                || (_level < _config.tipFromLevel && _tips.Lane < 0))
+                return;
+
+            int baristaLane = _climbTarget.HasValue ? -1 : (int)barista.Current;
+            switch (_tips.Tick(dt, baristaLane))
+            {
+                case TipChange.Appeared:
+                    tipCoin.transform.localPosition = laneConfig.GetBaristaSlot((LanePosition)_tips.Lane) + TipOffset;
+                    _plainCoin ??= tipCoin.sprite;
+                    tipCoin.sprite = EffectiveStyle != null && EffectiveStyle.tipCoin != null ? EffectiveStyle.tipCoin : _plainCoin;
+                    tipCoin.enabled = true;
+                    break;
+                case TipChange.Collected:
+                    tipCoin.enabled = false;
+                    _score.AddBonus(_config.tipPoints);
+                    hud.Pop(tipCoin.transform.position, Loc.F(Txt.TipPop, _config.tipPoints), false);
+                    audioService.Play(GameSfx.ComboBonus);
+                    _haptics.OneShot(audioConfig.catchHapticMs);
+                    _shiftTips++;
+                    barista.ShowCoinPose(EventPoseSeconds);
+                    break;
+                case TipChange.Left:
+                    tipCoin.enabled = false;
+                    break;
+            }
+
+            if (tipCoin.enabled) // a slow shimmer, so it reads as something to grab
+                tipCoin.transform.localScale = Vector3.one * (0.5f + 0.08f * Mathf.Sin(Time.time * 6f));
         }
 
         /// <summary>
@@ -751,7 +882,7 @@ namespace NightCafe.Core
         /// <summary>From level 5 on, now and then a few calmer points: slower cups, one fewer on screen.</summary>
         void UpdateQuietSpell()
         {
-            switch (_quiet.Tick(_score.TotalScore, _level, _rush || _frenzy))
+            switch (_quiet.Tick(_score.TotalScore, _level, _rush || _frenzy || _blackout))
             {
                 case QuietChange.Started:
                     _tempo.StepFactor = _config.quietStepFactor;
@@ -783,6 +914,12 @@ namespace NightCafe.Core
             if (shiftEvent == ShiftEvent.MachineFrenzy)
             {
                 StartFrenzy();
+                return;
+            }
+
+            if (shiftEvent == ShiftEvent.Blackout)
+            {
+                StartBlackout();
                 return;
             }
 
@@ -926,8 +1063,19 @@ namespace NightCafe.Core
             hud.FlashBanner(Loc.F(Txt.LevelBanner, level), levelBannerSeconds);
             audioService.Play(GameSfx.LevelUp);
             neonFlash.Flash(); // 1.2.0: the bar neon marks a new level too
+            SetNight(level);
             if (level >= 5)
                 Grant(Award.Level5);
+        }
+
+        /// <summary>What follows the level outside the event director: the night on the glass, golden cups.</summary>
+        void SetNight(int level)
+        {
+            if (windowLife != null)
+                windowLife.SetLevel(level);
+            bool golden = _config != null && !IsDemo && !_tutorial && level >= _config.goldenFromLevel;
+            spawner.GoldenChance = golden ? _config.goldenChance : 0f;
+            spawner.GoldenStepFactor = golden ? _config.goldenStepFactor : 1f;
         }
 
         void RenderLadder(int side)
@@ -941,6 +1089,10 @@ namespace NightCafe.Core
         {
             EndRush();
             EndFrenzy();
+            EndBlackout();
+            _tips?.Reset();
+            if (tipCoin != null)
+                tipCoin.enabled = false;
             if (steam != null)
                 steam.Clear();
             _events.Reset();
@@ -1051,6 +1203,12 @@ namespace NightCafe.Core
                 case MenuAction.Back:
                     menu.ShowMain();
                     break;
+                case MenuAction.NextCupSet:
+                    _profile.SelectNextCupSet(); // OnProfileChanged dresses the cups
+                    if (!menu.ShowingScores)
+                        break; // the row on the main page
+                    ShowMissionsPage();
+                    return;
                 case MenuAction.EndShift:
                     CloseMenu();
                     Apply(_flow.PenaltyGameOver());
@@ -1142,6 +1300,110 @@ namespace NightCafe.Core
             return Loc.F(Txt.DailyPractice, _profile.DailyScore(today));
         }
 
+        /// <summary>
+        /// 1.3.0: the shift counts towards today's three missions. Returns the line for the
+        /// receipt: new cups first, else a finished mission, else null.
+        /// </summary>
+        string MissionResult(int total)
+        {
+            string today = DailyChallenge.Today;
+            int finished = _profile.AdvanceMissions(today, Tally(total), NightPhases.IsWinter(System.DateTime.Now), _newCupSets);
+            if (_profile.DayStreak(today) >= Awards.RegularDays)
+                Grant(Award.Regular);
+            if (_profile.AllCupSetsUnlocked)
+                Grant(Award.FullCupboard);
+
+            if (_newCupSets.Count > 0)
+                return Loc.F(Txt.CupsUnlocked, CupSetName(_newCupSets[0]));
+            return finished > 0 ? Loc.T(Txt.MissionDoneNote) : null;
+        }
+
+        ShiftTally Tally(int total) => new()
+        {
+            cups = _shiftCatches, streak = _shiftBestStreak, score = total, tips = _shiftTips,
+            golden = _shiftGolden, shooed = _shiftShooed, repaired = _shiftRepaired, level = _level,
+            blackouts = _shiftBlackouts, daily = _daily
+        };
+
+        Mission[] _missions;
+        string _missionDay;
+        readonly bool[] _missionSaid = new bool[DailyMissions.PerDay];
+
+        /// <summary>A banner the moment the shift so far finishes one of today's missions (it is counted at the end).</summary>
+        void UpdateMissions()
+        {
+            if (IsDemo || _missions == null)
+                return;
+
+            ShiftTally shift = Tally(_score.TotalScore);
+            for (int i = 0; i < _missions.Length; i++)
+            {
+                if (_missionSaid[i] || _missions[i].Kind == MissionKind.Daily) // that one is done by starting
+                    continue;
+
+                int before = _profile.MissionProgress(_missionDay, i);
+                if (before >= _missions[i].Target || DailyMissions.Advance(_missions[i], before, shift) < _missions[i].Target)
+                    continue;
+
+                _missionSaid[i] = true;
+                hud.FlashBanner(Loc.T(Txt.MissionDoneNote), 2.5f);
+                audioService.Play(GameSfx.ComboBonus);
+            }
+        }
+
+        static string CupSetName(string id)
+        {
+            int index = CupSetCatalog.IndexOf(id);
+            return Loc.CupSet(index, index >= 0 ? CupSetCatalog.All[index].Name : id);
+        }
+
+        int MissionsFinishedToday()
+        {
+            string today = DailyChallenge.Today;
+            Mission[] missions = DailyMissions.For(today);
+            int done = 0;
+            for (int i = 0; i < missions.Length; i++)
+            {
+                if (_profile.MissionProgress(today, i) >= missions[i].Target)
+                    done++;
+            }
+
+            return done;
+        }
+
+        void RenderMissionsCard() =>
+            titleToggles.SetMissions(MissionsFinishedToday(), _profile.DayStreak(DailyChallenge.Today));
+
+        /// <summary>The missions page of the menu: today's three, the streak, the next cups and the cup-set row.</summary>
+        void ShowMissionsPage()
+        {
+            string today = DailyChallenge.Today;
+            Mission[] missions = DailyMissions.For(today);
+            var text = new System.Text.StringBuilder();
+            for (int i = 0; i < missions.Length; i++)
+            {
+                int progress = _profile.MissionProgress(today, i);
+                text.Append(Loc.Mission((int)missions[i].Kind, missions[i].Target)).Append('\n').Append("<size=85%>")
+                    .Append(progress >= missions[i].Target ? Loc.T(Txt.MissionDone) : $"{progress}/{missions[i].Target}")
+                    .Append("</size>\n<size=40%>\n</size>");
+            }
+
+            text.Append("<size=75%>").Append(Loc.F(Txt.MissionsFooter, _profile.DayStreak(today), _profile.MissionsDone));
+            foreach (CupSet set in CupSetCatalog.All)
+            {
+                if (set.Missions > 0 && !_profile.IsCupSetUnlocked(set.Id))
+                {
+                    text.Append('\n').Append(Loc.F(Txt.NextCups, CupSetName(set.Id), set.Missions));
+                    break;
+                }
+            }
+            if (NightPhases.IsWinter(System.DateTime.Now) && !_profile.IsCupSetUnlocked(CupSetCatalog.WinterId))
+                text.Append('\n').Append(Loc.T(Txt.WinterCupsHint));
+            text.Append("</size>");
+
+            menu.ShowMissions(text.ToString(), Loc.F(Txt.CupsRow, CupSetName(_profile.SelectedCupSet)));
+        }
+
         string StatsText() => Loc.F(Txt.StatsLine,
             _profile.ShiftsPlayed, _profile.CupsCaught, _profile.LongestStreak, _profile.HighestLevel);
 
@@ -1221,6 +1483,10 @@ namespace NightCafe.Core
                     case TitleTap.Awards:
                         ShowAwards();
                         return true;
+                    case TitleTap.Missions:
+                        OpenMenu();
+                        ShowMissionsPage();
+                        return true;
                     case TitleTap.Toggle:
                         return true;
                 }
@@ -1246,7 +1512,9 @@ namespace NightCafe.Core
             _daily = false;
             titleToggles.SetDaily(_profile.DailyDone(DailyChallenge.Today), _profile.DailyScore(DailyChallenge.Today));
             titleToggles.SetSkinHint(NextSkinHint());
+            RenderMissionsCard();
             LeaveDemo();
+            SetNight(1);
             _flow.EnteredTitle(Time.time);
             spawner.SpawningEnabled = false;
             spawner.DespawnAll();
@@ -1309,9 +1577,18 @@ namespace NightCafe.Core
             _eventRng.Reseed(seed * 31 + 7);
             _shiftCatches = 0;
             _shiftBestStreak = 0;
+            _shiftTips = 0;
+            _shiftGolden = 0;
+            _shiftShooed = 0;
+            _shiftRepaired = 0;
+            _shiftBlackouts = 0;
+            _missionDay = DailyChallenge.Today;
+            _missions = DailyMissions.For(_missionDay);
+            System.Array.Clear(_missionSaid, 0, _missionSaid.Length);
 
             ResetRoundState();
             _level = 1;
+            SetNight(1);
             hud.SetLevel(1);
             barista.SetVisible(true);
             RenderOrderPanel(); // the flow is already Playing here; ResetRoundState could not show it before
@@ -1430,10 +1707,15 @@ namespace NightCafe.Core
             OnlineScores.Backend.Submit(_mode, total); // Play Games; dropped quietly when offline or signed out
             string unlockedName = UnlockSkins(total);
             string note = null;
+            bool share = false;
             if (!IsDemo)
             {
-                _profile.RecordShift(_shiftCatches, _shiftBestStreak, _level);
-                note = DailyResult(total);
+                _profile.RecordShift(_shiftCatches, _shiftBestStreak, _level, _shiftTips, _shiftGolden);
+                string daily = DailyResult(total);
+                string mission = MissionResult(total);
+                note = _newCupSets.Count > 0 ? mission : daily ?? mission; // new cups are rarer than a daily score
+                share = _daily;
+                _shareScore = _profile.DailyScore(DailyChallenge.Today);
             }
             Grant(Award.FirstShift);
             Awards.ForScore(total, _mode == GameMode.B, _awardScratch);
@@ -1441,7 +1723,14 @@ namespace NightCafe.Core
                 Grant(award);
 
             hud.SetBest(_profile.Best(_mode));
-            hud.ShowGameOver(_score.DisplayScore, _profile.Best(_mode), newRecord, unlockedName, rank, note);
+            hud.ShowGameOver(_score.DisplayScore, _profile.Best(_mode), newRecord, unlockedName, rank, note, share);
+
+            // Play's review card, at a good moment: a shift that matched or beat the player's best.
+            if (!IsDemo && total > 0 && total >= _profile.Best(_mode) && _profile.ReviewDue(Application.version))
+            {
+                _profile.MarkReviewAsked(Application.version);
+                AndroidSheets.AskForReview();
+            }
 
             // Lights down for the night; in the painted diorama Sablé curls up on the counter.
             ScreenStyle style = EffectiveStyle;
@@ -1491,14 +1780,24 @@ namespace NightCafe.Core
         void ResolveCup(CupController cup)
         {
             bool present = (int)barista.Current == cup.Lane && !_climbTarget.HasValue; // mid-climb he is in no slot
-            CatchOutcome outcome = CatchRules.Resolve(present, _orders.IsWanted(cup.Colour));
+            bool golden = cup.Golden;
+            if (golden && !present)
+            {
+                // A golden cup nobody caught only breaks: no stain, and the streak lives on.
+                cup.Drop(laneConfig.barLineY, cupFallGravity, cupFallCarry, cupFallSpin);
+                return;
+            }
+
+            CatchOutcome outcome = CatchRules.Resolve(present, golden || _orders.IsWanted(cup.Colour));
 
             if (outcome == CatchOutcome.Caught)
             {
                 spawner.ReturnCup(cup);
                 int before = _score.TotalScore;
-                _bonusJustNow = false;
-                _score.RegisterCatch();
+                _bonusJustNow = golden;
+                _score.RegisterCatch(golden ? _config.goldenWorth : 1);
+                if (golden)
+                    CaughtGolden();
                 PopCatch(_score.TotalScore - before);
                 TutorialCaught();
                 _shiftCatches++;
@@ -1507,7 +1806,10 @@ namespace NightCafe.Core
                 if (_score.Combo == 50) Grant(Award.Streak50);
                 _tempo.RegisterCatch();
                 _orders.RegisterCorrectCatch();
-                barista.ShowCatchPose(_config.catchPoseDuration);
+                if (golden)
+                    barista.ShowCheerPose(EventPoseSeconds);
+                else
+                    barista.ShowCatchPose(_config.catchPoseDuration);
                 audioService.Play(GameSfx.Catch);
                 _haptics.OneShot(audioConfig.catchHapticMs);
                 return;
@@ -1524,6 +1826,18 @@ namespace NightCafe.Core
             _score.RegisterMiss();
             barista.ShowMissPose(_config.missPoseDuration);
             cup.Drop(laneConfig.barLineY, cupFallGravity, cupFallCarry, cupFallSpin);
+        }
+
+        /// <summary>1.3.0: gold on the tray - and with one stain to go, Sablé wipes one off.</summary>
+        void CaughtGolden()
+        {
+            _shiftGolden++;
+            Grant(Award.GoldenCup);
+            audioService.Play(GameSfx.ComboBonus);
+            neonFlash.Flash();
+            Say(Quip.GoldenCup);
+            if (_penalty.Stains == _penalty.MaxStains - 1 && _penalty.TryRemoveStain())
+                cat.Play(force: true);
         }
 
         /// <summary>1.2.0: "+1" over the tray, with the streak once it reaches 10 ("+1  x12").</summary>
@@ -1569,9 +1883,17 @@ namespace NightCafe.Core
         void BreakCup(CupController cup)
         {
             Vector2 landing = cup.transform.localPosition;
+            bool golden = cup.Golden;
             spawner.ReturnCup(cup);
 
             ShowBrokenCup(landing);
+            if (golden)
+            {
+                audioService.Play(GameSfx.Miss);
+                cat.Play(); // Sablé still has shards to mop, but nobody is blamed
+                return;
+            }
+
             TutorialMissed();
             audioService.Play(GameSfx.Miss);
             _haptics.OneShot(audioConfig.missHapticMs);
@@ -1697,6 +2019,7 @@ namespace NightCafe.Core
         void Relocalize()
         {
             Loc.Set(_settings.Language);
+            ApplyCupSet(); // the menu row's words
             hud.Relocalize();
             titleToggles.Render();
             RenderOrderPanel();
@@ -1708,9 +2031,17 @@ namespace NightCafe.Core
         {
             OnlineScores.Backend.SaveProfile(_profile.Json); // dropped until the cloud copy was read
             ApplySkin();
+            ApplyCupSet();
+            RenderMissionsCard();
             hud.SetBest(_profile.Best(_mode)); // a cloud copy can bring a better record (it showed 000 until the next shift)
             titleToggles.SetDaily(_profile.DailyDone(DailyChallenge.Today), _profile.DailyScore(DailyChallenge.Today));
             titleToggles.SetSkinHint(NextSkinHint());
+        }
+
+        void ApplyCupSet()
+        {
+            CupSkin.Dress(CupSetCatalog.IndexOf(_profile.SelectedCupSet));
+            menu.SetCups(Loc.F(Txt.CupsRow, CupSetName(_profile.SelectedCupSet)));
         }
 
         void ApplySkin()

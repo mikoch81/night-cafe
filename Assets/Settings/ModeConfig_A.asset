@@ -94,6 +94,19 @@ MonoBehaviour:
   frenzyStepFactorMin: 0.5
   frenzyStepGap: 2
   frenzyOtherCups: 1
+  blackoutFromLevel: 6
+  firstBlackoutDelay: 25
+  blackoutSeconds: 8
+  blackoutGap: 90
+  goldenFromLevel: 3
+  goldenChance: 0.04
+  goldenWorth: 5
+  goldenStepFactor: 0.8
+  tipFromLevel: 2
+  tipGapMin: 20
+  tipGapMax: 35
+  tipStaySeconds: 6
+  tipPoints: 3
   ladderCreakSeconds: 6
   ladderBreakAfterSeconds: 2
   ladderBrokenSeconds: 10

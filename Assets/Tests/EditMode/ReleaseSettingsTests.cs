@@ -50,8 +50,9 @@ namespace NightCafe.Tests
         {
             var android = NamedBuildTarget.Android;
             Assert.AreEqual("com.mikoch81.nightcafe", PlayerSettings.GetApplicationIdentifier(android));
-            Assert.AreEqual("1.2.0", PlayerSettings.bundleVersion);
-            Assert.AreEqual(4, PlayerSettings.Android.bundleVersionCode, "above 1.1.1's versionCode 3 on Play");
+            Assert.AreEqual("1.3.0", PlayerSettings.bundleVersion);
+            Assert.AreEqual(5, PlayerSettings.Android.bundleVersionCode, "above 1.2.0's versionCode 4 on Play");
+            Assert.IsTrue(PlayerSettings.Android.minifyRelease, "R8, with Assets/Plugins/Android/proguard-user.txt keeping the JNI classes");
             Assert.AreEqual(ScriptingImplementation.IL2CPP, PlayerSettings.GetScriptingBackend(android));
             Assert.AreEqual(AndroidArchitecture.ARM64, PlayerSettings.Android.targetArchitectures);
             Assert.IsTrue(PlayerSettings.stripEngineCode);

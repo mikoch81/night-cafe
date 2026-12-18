@@ -52,6 +52,8 @@ namespace NightCafe.EditorTools
             ("bumperWalkA", "noir_walk_a.png"), ("bumperWalkB", "noir_walk_b.png"), ("bumperBump", "noir_bump.png"),
             ("bumperRear", "noir_rear.png"), ("bumperTailA", "noir_tail_a.png"), ("bumperTailB", "noir_tail_b.png"),
             ("stepBroken", "step_broken.png"),
+            ("baristaCoin", "miro_coin.png"), ("baristaCheer", "miro_cheer.png"), ("baristaFlinch", "miro_flinch.png"),
+            ("tipCoin", "tip_coin.png"), // 1.3.0, art/midjourney 24-25
         };
 
         const string HandBoldFontPath = FontDir + "/CabinSketch-Bold.ttf";
@@ -102,6 +104,8 @@ namespace NightCafe.EditorTools
             art.cupsByOrder = found["cup0"] != null
                 ? new[] { found["cup0"], found["cup1"], found["cup2"], found["cup3"] }
                 : new Sprite[0];
+            art.cupSets = LoadCupSets();
+            art.cupGlow = SoftGlowSprite();
             art.cupBroken = found["cupBroken"] ?? Fallback("Assets/Art/sprites/cup_broken.png");
             art.stain = found["stain"] ?? Fallback("Assets/Art/sprites/stain.png");
             art.orderPanel = found["orderPanel"] ?? Fallback("Assets/Art/sprites/order_panel.png");
@@ -156,6 +160,10 @@ namespace NightCafe.EditorTools
             }
 
             art.baristaShooA = found["baristaShooA"];
+            art.baristaCoin = found["baristaCoin"];
+            art.baristaCheer = found["baristaCheer"];
+            art.baristaFlinch = found["baristaFlinch"];
+            art.tipCoin = found["tipCoin"];
             art.baristaShooB = found["baristaShooB"] ?? found["baristaShooA"];
             art.strayTrotA = found["strayTrotA"];
             art.strayTrotB = found["strayTrotB"] ?? found["strayTrotA"];
@@ -223,8 +231,10 @@ namespace NightCafe.EditorTools
             art.toggleOffsets = new[]
             {
                 new Vector2(-4.9f, -1.05f), new Vector2(-2.9f, -1.05f), new Vector2(-0.9f, -1.05f),
-                new Vector2(-3.9f, -3.05f), new Vector2(-1.9f, -3.05f), new Vector2(0.1f, -3.05f), // skin, ranking, trophies (1.2.0)
+                // skin, ranking, trophies (1.2.0); half a card left of the top row's gaps since 1.3.0, so the fourth clears Miro
+                new Vector2(-4.4f, -3.05f), new Vector2(-2.4f, -3.05f), new Vector2(-0.4f, -3.05f),
                 new Vector2(1.1f, -1.05f), // daily challenge (1.2.0), the end of the top row
+                new Vector2(1.6f, -3.05f), // daily missions (1.3.0), the end of the bottom row
             };
             art.toggleLabelOffset = new Vector2(0f, -0.25f);
             art.resultPosition = new Vector2(0f, -0.3f);

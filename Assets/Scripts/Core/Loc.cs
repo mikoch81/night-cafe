@@ -49,6 +49,8 @@ namespace NightCafe.Core
         QuietSpell,
         FullSpeed,
         TerribleTen,
+        Blackout,
+        TipPop,
         Brew,
         TutorialButtons,
         TutorialCatch,
@@ -60,6 +62,33 @@ namespace NightCafe.Core
         DailyScored,
         DailyPractice,
         StatsLine,
+        MissionsCard,
+        MissionsHeader,
+        /// <summary>Ten lines in MissionKind's order ({0} = the target): Loc.Mission picks by offset.</summary>
+        MissionCups,
+        MissionStreak,
+        MissionScore,
+        MissionTips,
+        MissionGolden,
+        MissionShoo,
+        MissionRepair,
+        MissionLevel,
+        MissionDaily,
+        MissionBlackout,
+        MissionDone,
+        /// <summary>{0} = the day streak, {1} = missions finished so far.</summary>
+        MissionsFooter,
+        /// <summary>{0} = the cup set, {1} = the missions it takes.</summary>
+        NextCups,
+        WinterCupsHint,
+        /// <summary>{0} = the selected cup set.</summary>
+        CupsRow,
+        MissionDoneNote,
+        /// <summary>{0} = the cup set.</summary>
+        CupsUnlocked,
+        Share,
+        /// <summary>{0} = the day's score, {1} = the Store link.</summary>
+        ShareText,
         Count
     }
 
@@ -76,6 +105,8 @@ namespace NightCafe.Core
 
         static readonly string[] SkinsEn = { "WALNUT", "ASH", "ONYX", "NEON" };
         static readonly string[] SkinsPl = { "ORZECH", "JESION", "ONYKS", "NEON" };
+        static readonly string[] CupSetsEn = { "CLASSIC", "PORCELAIN", "ENAMEL", "WINTER", "GOLD" };
+        static readonly string[] CupSetsPl = { "KLASYCZNE", "PORCELANA", "EMALIA", "ZIMOWE", "ZŁOTE" };
         static readonly string[] OrdersEn = { "ESPRESSO", "CARAMEL", "LATTE", "DECAF" };
         static readonly string[] OrdersPl = { "ESPRESSO", "KARMEL", "LATTE", "BEZ KOFEINY" };
 
@@ -112,6 +143,8 @@ namespace NightCafe.Core
             Add(Txt.QuietSpell, "QUIET SPELL", "CHWILA SPOKOJU");
             Add(Txt.FullSpeed, "FULL SPEED", "PEŁNA PARA");
             Add(Txt.TerribleTen, "TERRIBLE TEN", "STRASZNA DZIESIĄTKA");
+            Add(Txt.Blackout, "BLACKOUT", "AWARIA PRĄDU");
+            Add(Txt.TipPop, "TIP +{0}", "NAPIWEK +{0}");
             Add(Txt.Brew, "BREW", "PARZENIE");
             Add(Txt.TutorialButtons, "Press the glowing button:\nI'll run to that machine.", "Wciśnij świecący przycisk:\npobiegnę pod ten ekspres.");
             Add(Txt.TutorialCatch, "Catch every cup\nat the end of its shelf!", "Łap każdy kubek\nna końcu półki!");
@@ -122,6 +155,27 @@ namespace NightCafe.Core
             Add(Txt.DailyScored, "DAILY SCORE SENT", "WYNIK DNIA ZAPISANY");
             Add(Txt.DailyPractice, "PRACTICE · TODAY {0}", "TRENING · DZIŚ {0}");
             Add(Txt.StatsLine, "SHIFTS {0} · CUPS {1}\nBEST STREAK {2} · LEVEL {3}", "ZMIANY {0} · KUBKI {1}\nSERIA {2} · POZIOM {3}");
+            Add(Txt.MissionsCard, "TASKS", "ZADANIA");
+            Add(Txt.MissionsHeader, "TODAY'S TASKS", "ZADANIA DNIA");
+            Add(Txt.MissionCups, "CATCH {0} CUPS", "ZŁAP {0} KUBKÓW");
+            Add(Txt.MissionStreak, "{0} CUPS IN A ROW", "{0} KUBKÓW Z RZĘDU");
+            Add(Txt.MissionScore, "SCORE {0} IN ONE SHIFT", "{0} PKT W JEDNEJ ZMIANIE");
+            Add(Txt.MissionTips, "PICK UP {0} TIPS", "ZBIERZ {0} NAPIWKI");
+            Add(Txt.MissionGolden, "CATCH A GOLDEN CUP", "ZŁAP ZŁOTY KUBEK");
+            Add(Txt.MissionShoo, "SHOO PAPRIKA OFF A STOOL", "PRZEGOŃ PAPRIKĘ Z TABORETU");
+            Add(Txt.MissionRepair, "SET A STOOL BACK UP", "POSTAW PRZEWRÓCONY TABORET");
+            Add(Txt.MissionLevel, "REACH LEVEL {0}", "DOJDŹ DO POZIOMU {0}");
+            Add(Txt.MissionDaily, "PLAY THE DAILY CHALLENGE", "ZAGRAJ WYZWANIE DNIA");
+            Add(Txt.MissionBlackout, "SIT OUT A BLACKOUT", "PRZETRWAJ AWARIĘ PRĄDU");
+            Add(Txt.MissionDone, "DONE", "GOTOWE");
+            Add(Txt.MissionsFooter, "DAY STREAK {0} · DONE {1}", "SERIA DNI {0} · WYKONANE {1}");
+            Add(Txt.NextCups, "{0} CUPS: AT {1} TASKS", "KUBKI {0}: PO {1} ZADANIACH");
+            Add(Txt.WinterCupsHint, "WINTER CUPS: 3 DAYS IN A ROW", "KUBKI ZIMOWE: 3 DNI Z RZĘDU");
+            Add(Txt.CupsRow, "CUPS  {0}", "KUBKI  {0}");
+            Add(Txt.MissionDoneNote, "TASK DONE", "ZADANIE WYKONANE");
+            Add(Txt.CupsUnlocked, "NEW CUPS: {0}", "NOWE KUBKI: {0}");
+            Add(Txt.Share, "SHARE", "UDOSTĘPNIJ");
+            Add(Txt.ShareText, "Night Café · DAILY {0:000}. Can you beat me?\n{1}", "Night Café · DZIŚ {0:000}. Pobijesz mnie?\n{1}");
             Add(Txt.TutorialStains, "Three broken cups\nand the shift is over.", "Trzy stłuczone kubki\ni koniec zmiany.");
         }
 
@@ -158,6 +212,12 @@ namespace NightCafe.Core
 
         /// <summary>A shell skin's name by its catalogue index (walnut, ash, onyx, neon).</summary>
         public static string Skin(int index, string fallback) => Pick(SkinsEn, SkinsPl, index, fallback);
+
+        /// <summary>A cup set's name by its catalogue index.</summary>
+        public static string CupSet(int index, string fallback) => Pick(CupSetsEn, CupSetsPl, index, fallback);
+
+        /// <summary>A daily mission's line; `kind` is the MissionKind as a number.</summary>
+        public static string Mission(int kind, int target) => F(Txt.MissionCups + kind, target);
 
         /// <summary>A Mode B order's name by colour index (espresso, caramel, latte, decaf).</summary>
         public static string Order(int index, string fallback) => Pick(OrdersEn, OrdersPl, index, fallback);

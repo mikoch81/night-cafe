@@ -40,6 +40,11 @@ namespace NightCafe.Gameplay
         /// </summary>
         public int FrenzyLane { get; private set; } = -1;
 
+        /// <summary>1.3.0: chance that an ordinary cup is golden (0 = never), and how much faster it slides.</summary>
+        public float GoldenChance { get; set; }
+
+        public float GoldenStepFactor { get; set; } = 1f;
+
         float _frenzyStepFactor = 1f;
         int _frenzyStepGap = 2;
         int _frenzyOtherCups = 1;
@@ -153,9 +158,20 @@ namespace NightCafe.Gameplay
             Spawn(FrenzyLane, () => _tempo.StepTime * factor);
         }
 
-        void Spawn(int lane) => Spawn(lane, () => _tempo.StepTime);
+        void Spawn(int lane)
+        {
+            // One golden cup at a time: a treat, not a second game.
+            if (!_director.RollGolden(GoldenChance) || _active.Exists(c => c.Golden))
+            {
+                Spawn(lane, () => _tempo.StepTime);
+                return;
+            }
 
-        void Spawn(int lane, Func<float> stepTime)
+            float factor = GoldenStepFactor;
+            Spawn(lane, () => _tempo.StepTime * factor, golden: true);
+        }
+
+        void Spawn(int lane, Func<float> stepTime, bool golden = false)
         {
             CupController cup = _pool.Rent();
             cup.ReachedCatchPoint += OnCupReachedCatchPoint;
@@ -164,6 +180,8 @@ namespace NightCafe.Gameplay
             cup.Launch(lane, _laneConfig.GetSteps(lane), stepTime, _laneConfig.cupTiltDegrees);
             _active.Add(cup);
             CupSpawned?.Invoke(cup);
+            if (golden)
+                cup.Gild(); // after the mode's paint, so the gold wins
         }
 
         void OnCupReachedCatchPoint(CupController cup)

@@ -6,7 +6,7 @@ using UnityEngine;
 namespace NightCafe.UI
 {
     /// <summary>What a tap on the title cards was.</summary>
-    public enum TitleTap { None, Toggle, Online, Awards, Daily }
+    public enum TitleTap { None, Toggle, Online, Awards, Daily, Missions }
 
     /// <summary>
     /// The title-screen settings row: music, sound effects, haptics and the shell skin. The
@@ -25,6 +25,19 @@ namespace NightCafe.UI
         [SerializeField] SpriteRenderer[] onlineCards = new SpriteRenderer[0];
         [Tooltip("1.2.0: the daily challenge; a tick once today's scored attempt is in.")]
         [SerializeField] TMP_Text dailyLabel;
+        [Tooltip("1.3.0: the day's three missions; opens their page.")]
+        [SerializeField] TMP_Text missionsLabel;
+
+        int _missionsDone;
+        int _dayStreak;
+
+        /// <summary>How many of today's missions are finished, and the day streak.</summary>
+        public void SetMissions(int done, int dayStreak)
+        {
+            _missionsDone = done;
+            _dayStreak = dayStreak;
+            Render();
+        }
 
         bool _dailyDone;
         int _dailyScore;
@@ -60,7 +73,7 @@ namespace NightCafe.UI
             _online = online;
 
             // 1.2.0: long words (ORZECH, RANKING, a skin hint) shrink to fit the note instead of being clipped.
-            foreach (TMP_Text label in new[] { musicLabel, soundLabel, hapticsLabel, skinLabel, onlineLabel, awardsLabel, dailyLabel })
+            foreach (TMP_Text label in new[] { musicLabel, soundLabel, hapticsLabel, skinLabel, onlineLabel, awardsLabel, dailyLabel, missionsLabel })
             {
                 if (label == null || label.enableAutoSizing)
                     continue;
@@ -103,6 +116,8 @@ namespace NightCafe.UI
 
             if (Hits(dailyLabel, world))
                 return TitleTap.Daily;
+            if (Hits(missionsLabel, world))
+                return TitleTap.Missions;
             if (_online && Hits(onlineLabel, world))
                 return TitleTap.Online;
             if (_online && Hits(awardsLabel, world))
@@ -144,6 +159,13 @@ namespace NightCafe.UI
             {
                 dailyLabel.text = Loc.T(Txt.DailyCard) + (_dailyDone ? $"\n<size=55%>{_dailyScore:000}</size>" : "");
                 dailyLabel.color = onColor;
+            }
+
+            if (missionsLabel != null)
+            {
+                missionsLabel.text = $"{Loc.T(Txt.MissionsCard)}\n<size=55%>{_missionsDone}/{DailyMissions.PerDay}"
+                    + (_dayStreak > 1 ? $" · {_dayStreak}×" : "") + "</size>";
+                missionsLabel.color = onColor;
             }
 
             if (onlineLabel != null)

@@ -52,6 +52,10 @@ namespace NightCafe.Config
             { "miro_catch", new Vector2(0.3431f, 0.0100f) },
             { "miro_miss", new Vector2(0.4509f, 0.0100f) },
             { "miro_wipe", new Vector2(0.3810f, 0.0100f) },
+            { "miro_coin", new Vector2(0.3700f, 0.0100f) },   // 1.3.0, art/midjourney/24
+            { "miro_cheer", new Vector2(0.4400f, 0.0100f) },
+            { "miro_flinch", new Vector2(0.2200f, 0.0100f) }, // on the planted foot; the other leg kicks out behind
+            { "tip_coin", new Vector2(0.5000f, 0.5000f) },
             { "sable_a", new Vector2(0.4300f, 0.0700f) },
             { "sable_b", new Vector2(0.4500f, 0.0700f) },
             { "sable_sleep_a", new Vector2(0.5000f, 0.0300f) }, // lies on the bar line: the trimmed bottom is the belly
@@ -86,7 +90,12 @@ namespace NightCafe.Config
         public static bool TryGet(string spriteName, out Vector2 pivot) =>
             Pivots.TryGetValue(spriteName, out pivot);
 
-        public static bool TryGet(string spriteName, bool painted, out Vector2 pivot) =>
-            painted ? PaintedPivots.TryGetValue(spriteName, out pivot) : Pivots.TryGetValue(spriteName, out pivot);
+        public static bool TryGet(string spriteName, bool painted, out Vector2 pivot)
+        {
+            // 1.3.0 cup sets (cupset_<id>_<slot>) are repaints of the painted cups: the same foot.
+            if (painted && spriteName.StartsWith("cupset_"))
+                spriteName = "cup_latte";
+            return painted ? PaintedPivots.TryGetValue(spriteName, out pivot) : Pivots.TryGetValue(spriteName, out pivot);
+        }
     }
 }

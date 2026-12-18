@@ -20,7 +20,8 @@ namespace NightCafe.UI
         EndShift,
         Quit,
         ToggleLanguage,
-        OnlineScores
+        OnlineScores,
+        NextCupSet
     }
 
     /// <summary>
@@ -47,6 +48,15 @@ namespace NightCafe.UI
         [SerializeField] GameObject scoresPage;
         [SerializeField] TMP_Text scoresText;
         [SerializeField] TMP_Text backRow;
+        [Tooltip("1.3.0: the cup-set row on the daily missions page (the scores page with other words).")]
+        [SerializeField] TMP_Text cupsRow;
+        [Tooltip("1.3.0: the cup set on the main page; a tap picks the next unlocked one.")]
+        [SerializeField] TMP_Text cupSetRow;
+
+        string _cups = "";
+
+        /// <summary>The words of the cup-set row ("CUPS  PORCELAIN"); shown at the next Render.</summary>
+        public void SetCups(string text) => _cups = text;
         [Tooltip("Tap box around a row, in LCD units.")]
         [SerializeField] Vector2 rowHitSize = new(6.2f, 0.8f);
         [SerializeField] Color ink = new(0.23f, 0.16f, 0.11f);
@@ -108,6 +118,7 @@ namespace NightCafe.UI
             Set(musicRow, $"{Loc.T(Txt.Music)}  {Loc.OnOff(settings.MusicEnabled)}", ink);
             Set(soundRow, $"{Loc.T(Txt.Sound)}  {Loc.OnOff(settings.SfxEnabled)}", ink);
             Set(modeRow, $"{Loc.T(Txt.Mode)}  {mode.Letter()}", ink);
+            Set(cupSetRow, _cups, ink);
             Set(scoresRow, Loc.T(Txt.TopTen), ink);
             Set(onlineRow, Loc.T(Txt.OnlineTopTen), _online ? ink : fadedInk);
             Set(languageRow, Loc.T(Txt.LanguageRow), ink);
@@ -120,12 +131,28 @@ namespace NightCafe.UI
         {
             SetActive(mainPage, false);
             SetActive(scoresPage, true);
-            Set(header, $"{Loc.T(Txt.TopTen)} · {mode.Letter()}", ink);
+            ShowPage($"{Loc.T(Txt.TopTen)} · {mode.Letter()}", FormatScores(scores)
+                + (string.IsNullOrEmpty(stats) ? "" : $"\n\n<size=85%>{stats}</size>"), null);
+        }
+
+        /// <summary>1.3.0: the day's missions on the same page, with the cup-set row above BACK.</summary>
+        public void ShowMissions(string body, string cups)
+        {
+            SetActive(mainPage, false);
+            SetActive(scoresPage, true);
+            ShowPage(Loc.T(Txt.MissionsHeader), body, cups);
+        }
+
+        void ShowPage(string title, string body, string cups)
+        {
+            Set(header, title, ink);
             Set(backRow, Loc.T(Txt.Back), ink);
+            Set(cupsRow, cups ?? "", ink);
+            if (cupsRow != null)
+                cupsRow.gameObject.SetActive(cups != null);
             if (scoresText != null)
             {
-                scoresText.text = FormatScores(scores)
-                    + (string.IsNullOrEmpty(stats) ? "" : $"\n\n<size=85%>{stats}</size>");
+                scoresText.text = body;
                 scoresText.color = ink;
             }
         }
@@ -154,7 +181,9 @@ namespace NightCafe.UI
                 return MenuAction.None;
 
             if (ShowingScores)
-                return LcdHit.Hits(backRow, lcdPoint, rowHitSize) ? Flash(backRow, MenuAction.Back) : MenuAction.None;
+                return LcdHit.Hits(backRow, lcdPoint, rowHitSize) ? Flash(backRow, MenuAction.Back)
+                    : LcdHit.Hits(cupsRow, lcdPoint, rowHitSize) ? Flash(cupsRow, MenuAction.NextCupSet)
+                    : MenuAction.None;
 
             // The row whose middle is nearest wins (1.2.0): the boxes touch, and a tap between
             // two rows used to go to the upper one.
@@ -179,6 +208,7 @@ namespace NightCafe.UI
             Try(musicRow, MenuAction.ToggleMusic);
             Try(soundRow, MenuAction.ToggleSound);
             Try(modeRow, MenuAction.FlipMode);
+            Try(cupSetRow, MenuAction.NextCupSet);
             Try(scoresRow, MenuAction.ShowScores);
             Try(onlineRow, MenuAction.OnlineScores, _online);
             Try(languageRow, MenuAction.ToggleLanguage);
