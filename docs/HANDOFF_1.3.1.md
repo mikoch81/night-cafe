@@ -41,7 +41,7 @@ Testy EditMode 230/230. Żadnej z tych zmian nikt nie widział ani nie słyszał
   polskie napisy, plansza końcowa z linkiem do Sklepu). Surowe nagrania w `build/trailer/raw131/`.
   W materiale nie ma awarii prądu (zmiana skończyła się przy wejściu na poziom 6), zimowych kubków ani wejścia
   przy uruchomieniu w pełnej rozdzielczości (pierwszy plik nagrał się pionowo). **Na YouTube od 2026-12-18: https://youtu.be/-B2tFHoZ1lI (publiczny), podmieniony w domyślnych informacjach o aplikacji.**
-- **Produkcja 6 (1.3.1), pełne wdrożenie, i zmiana filmu przesłane do sprawdzenia przez Google 2026-12-18** (za zgodą Michała).
+- **Produkcja 6 (1.3.1), pełne wdrożenie, i zmiana filmu przesłane do sprawdzenia 2026-12-18 i tego samego dnia opublikowane przez Google** (potwierdził Michał).
   Po publikacji: scalić `release/1.3.1` do master i tag `v1.3.1` (gałąź dalej tylko lokalna).
 
 ## Znane braki
