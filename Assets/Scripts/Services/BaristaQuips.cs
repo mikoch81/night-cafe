@@ -21,6 +21,9 @@ namespace NightCafe.Services
         QuietEnd,
         FrenzyStart,
         FrenzyEnd,
+        BlackoutStart,
+        BlackoutEnd,
+        GoldenCup,
         Count
     }
 
@@ -91,6 +94,15 @@ namespace NightCafe.Services
 
             En(Quip.FrenzyEnd, null, "Phew. Descaled.", "Someone call a technician.", "Ten seconds of pure panic.");
             Pl(Quip.FrenzyEnd, null, "Uff. Odkamienione.", "Wezwijcie serwisanta.", "Dziesięć sekund paniki.");
+
+            En(Quip.BlackoutStart, "Power's out!\nWatch for the lightning!", "Who paid the bill?!", "Romantic. Terrifying.", "Sablé, was that you?");
+            Pl(Quip.BlackoutStart, "Nie ma prądu!\nPatrz, gdy błyska!", "Kto płacił rachunek?!", "Romantycznie. Strasznie.", "Sablé, to ty?");
+
+            En(Quip.BlackoutEnd, null, "Let there be light.", "I can see my tray again!", "Fuses. Always the fuses.");
+            Pl(Quip.BlackoutEnd, null, "I stała się światłość.", "Znów widzę tacę!", "Bezpieczniki. Zawsze one.");
+
+            En(Quip.GoldenCup, null, "Gold!", "The good china!", "That one's for the boss.");
+            Pl(Quip.GoldenCup, null, "Złoto!", "Ta dobra porcelana!", "Ten jest dla szefa.");
         }
 
         static void En(Quip quip, string hint, params string[] jokes) => Set(Language.English, quip, hint, jokes);

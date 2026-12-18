@@ -51,6 +51,9 @@ namespace NightCafe.Services
         /// Returns false when nothing may spawn right now; the caller retries next frame
         /// so a blocked spawn happens as soon as a slot frees up.
         /// </summary>
+        /// <summary>1.3.0: is the next ordinary cup golden? No roll (and no dice used) at chance 0.</summary>
+        public bool RollGolden(float chance) => chance > 0f && _rng.NextFloat() < chance;
+
         public bool TryPickLane(ILaneOccupancy occupancy, int tempoLevel, out int laneIndex) =>
             TryPickLane(occupancy, tempoLevel, 0, null, out laneIndex);
 

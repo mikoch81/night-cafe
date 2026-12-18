@@ -53,6 +53,7 @@ namespace NightCafe.Core
         [SerializeField] FlashFx screenDim;
         [SerializeField] SpriteSequenceFx neonCat;
         [SerializeField] WindowLifeView windowLife; // 1.3.0: weather on the glass, the night moving on
+        [SerializeField] SpriteRenderer tipCoin;    // 1.3.0: the tip a guest left at one of Miro's spots
         [SerializeField] ClockWidget clock;
         [SerializeField] TitleToggleView titleToggles;
         [SerializeField] AudioService audioService;
@@ -120,6 +121,11 @@ namespace NightCafe.Core
         float _frenzyShriek;
         ShiftEvent _pendingBump;    // Noir is on his way to a stool; the mishap lands with his shove
         int _pendingSide;
+        bool _blackout;             // 1.3.0: the power is out; lightning shows the café for a moment
+        float _blackoutLeft;
+        float _blackoutNextFlash;
+        float _blackoutReveal;      // 1 = lit (the lights just went, or lightning), 0 = dark
+        TipJar _tips;
         LanePosition? _climbTarget; // Miro is on his way up an askew ladder: in no slot until he arrives
         float _climbLeft;
 
@@ -332,6 +338,7 @@ namespace NightCafe.Core
             _events = new ShiftEventDirector(_config.Events, _eventRng);
             _ladders = new LadderService(_config.Events);
             _quiet = new QuietSpellDirector(_config.Events, _eventRng);
+            _tips = new TipJar(_config.tipGapMin, _config.tipGapMax, _config.tipStaySeconds, _eventRng);
             _quips ??= new BaristaQuips(_eventRng);
             spawner.LaneClosed = lane => _ladders.LaneClosed(lane);
 
@@ -418,6 +425,11 @@ namespace NightCafe.Core
                 SyncCloudProfile();
             });
         }
+        const float BlackoutDark = 0.84f;
+        static readonly Vector2 TipOffset = new(0f, -0.35f);
+        int _shiftTips;
+        int _shiftGolden;
+
         const float ShakeSeconds = 0.15f;
         const float ShakeAmplitude = 0.06f;
         float _shakeLeft;
@@ -671,11 +683,95 @@ namespace NightCafe.Core
             if (_frenzy)
                 UpdateFrenzy(dt);
 
+            if (_blackout)
+                UpdateBlackout(dt);
+
             UpdateQuietSpell();
+            UpdateTips(dt);
 
             if (State == GameState.Playing)
                 StartEvent(_events.Tick(dt, _level, _ladders.AnyActive || _pendingBump != ShiftEvent.None, _rush,
-                    _quiet.Active, BaristaUpSide() >= 0, _frenzy));
+                    _quiet.Active, BaristaUpSide() >= 0, _frenzy, _blackout));
+        }
+
+        /// <summary>
+        /// 1.3.0 blackout (level 6+): the lights go out for a few seconds. The café stays just
+        /// visible, and every couple of seconds lightning shows it clearly for a moment.
+        /// </summary>
+        void StartBlackout()
+        {
+            _blackout = true;
+            _blackoutLeft = _config.blackoutSeconds;
+            _blackoutReveal = 1f;
+            _blackoutNextFlash = 2f;
+            if (windowLife != null)
+                windowLife.Lightning();
+            audioService.Play(GameSfx.LadderBreak);
+            _haptics.Pattern(HapticPatterns.Pulses(2, audioConfig.missHapticMs, 60));
+            hud.SetCountdown(Txt.Blackout, Mathf.CeilToInt(_blackoutLeft));
+            Say(Quip.BlackoutStart);
+        }
+
+        void UpdateBlackout(float dt)
+        {
+            _blackoutLeft -= dt;
+            _blackoutReveal = Mathf.MoveTowards(_blackoutReveal, 0f, dt / 0.7f);
+            _blackoutNextFlash -= dt;
+            if (_blackoutNextFlash <= 0f)
+            {
+                _blackoutNextFlash = Random.Range(1.8f, 2.6f); // cosmetic timing: not the shift's seeded dice
+                _blackoutReveal = 1f;
+                if (windowLife != null)
+                    windowLife.Lightning();
+            }
+
+            screenDim.Hold(Mathf.Lerp(BlackoutDark, 0.15f, _blackoutReveal));
+            hud.SetCountdown(Txt.Blackout, Mathf.Max(0, Mathf.CeilToInt(_blackoutLeft)));
+            if (_blackoutLeft <= 0f)
+                EndBlackout();
+        }
+
+        void EndBlackout()
+        {
+            if (!_blackout)
+                return;
+
+            Say(Quip.BlackoutEnd); // quiet after the shift: Say only talks in live play
+            _blackout = false;
+            screenDim.Clear();
+            hud.SetCountdown(Txt.Blackout, -1);
+            _events.BlackoutEnded();
+        }
+
+        /// <summary>1.3.0: a tip waits at one of Miro's spots; standing there picks it up.</summary>
+        void UpdateTips(float dt)
+        {
+            if (tipCoin == null || _tips == null || IsDemo || _tutorial || State != GameState.Playing
+                || (_level < _config.tipFromLevel && _tips.Lane < 0))
+                return;
+
+            int baristaLane = _climbTarget.HasValue ? -1 : (int)barista.Current;
+            switch (_tips.Tick(dt, baristaLane))
+            {
+                case TipChange.Appeared:
+                    tipCoin.transform.localPosition = laneConfig.GetBaristaSlot((LanePosition)_tips.Lane) + TipOffset;
+                    tipCoin.enabled = true;
+                    break;
+                case TipChange.Collected:
+                    tipCoin.enabled = false;
+                    _score.AddBonus(_config.tipPoints);
+                    hud.Pop(tipCoin.transform.position, Loc.F(Txt.TipPop, _config.tipPoints), false);
+                    audioService.Play(GameSfx.ComboBonus);
+                    _haptics.OneShot(audioConfig.catchHapticMs);
+                    _shiftTips++;
+                    break;
+                case TipChange.Left:
+                    tipCoin.enabled = false;
+                    break;
+            }
+
+            if (tipCoin.enabled) // a slow shimmer, so it reads as something to grab
+                tipCoin.transform.localScale = Vector3.one * (0.5f + 0.08f * Mathf.Sin(Time.time * 6f));
         }
 
         /// <summary>
@@ -752,7 +848,7 @@ namespace NightCafe.Core
         /// <summary>From level 5 on, now and then a few calmer points: slower cups, one fewer on screen.</summary>
         void UpdateQuietSpell()
         {
-            switch (_quiet.Tick(_score.TotalScore, _level, _rush || _frenzy))
+            switch (_quiet.Tick(_score.TotalScore, _level, _rush || _frenzy || _blackout))
             {
                 case QuietChange.Started:
                     _tempo.StepFactor = _config.quietStepFactor;
@@ -784,6 +880,12 @@ namespace NightCafe.Core
             if (shiftEvent == ShiftEvent.MachineFrenzy)
             {
                 StartFrenzy();
+                return;
+            }
+
+            if (shiftEvent == ShiftEvent.Blackout)
+            {
+                StartBlackout();
                 return;
             }
 
@@ -932,10 +1034,14 @@ namespace NightCafe.Core
                 Grant(Award.Level5);
         }
 
+        /// <summary>What follows the level outside the event director: the night on the glass, golden cups.</summary>
         void SetNight(int level)
         {
             if (windowLife != null)
                 windowLife.SetLevel(level);
+            bool golden = _config != null && !IsDemo && !_tutorial && level >= _config.goldenFromLevel;
+            spawner.GoldenChance = golden ? _config.goldenChance : 0f;
+            spawner.GoldenStepFactor = golden ? _config.goldenStepFactor : 1f;
         }
 
         void RenderLadder(int side)
@@ -949,6 +1055,10 @@ namespace NightCafe.Core
         {
             EndRush();
             EndFrenzy();
+            EndBlackout();
+            _tips?.Reset();
+            if (tipCoin != null)
+                tipCoin.enabled = false;
             if (steam != null)
                 steam.Clear();
             _events.Reset();
@@ -1318,6 +1428,8 @@ namespace NightCafe.Core
             _eventRng.Reseed(seed * 31 + 7);
             _shiftCatches = 0;
             _shiftBestStreak = 0;
+            _shiftTips = 0;
+            _shiftGolden = 0;
 
             ResetRoundState();
             _level = 1;
@@ -1501,14 +1613,24 @@ namespace NightCafe.Core
         void ResolveCup(CupController cup)
         {
             bool present = (int)barista.Current == cup.Lane && !_climbTarget.HasValue; // mid-climb he is in no slot
-            CatchOutcome outcome = CatchRules.Resolve(present, _orders.IsWanted(cup.Colour));
+            bool golden = cup.Golden;
+            if (golden && !present)
+            {
+                // A golden cup nobody caught only breaks: no stain, and the streak lives on.
+                cup.Drop(laneConfig.barLineY, cupFallGravity, cupFallCarry, cupFallSpin);
+                return;
+            }
+
+            CatchOutcome outcome = CatchRules.Resolve(present, golden || _orders.IsWanted(cup.Colour));
 
             if (outcome == CatchOutcome.Caught)
             {
                 spawner.ReturnCup(cup);
                 int before = _score.TotalScore;
-                _bonusJustNow = false;
-                _score.RegisterCatch();
+                _bonusJustNow = golden;
+                _score.RegisterCatch(golden ? _config.goldenWorth : 1);
+                if (golden)
+                    CaughtGolden();
                 PopCatch(_score.TotalScore - before);
                 TutorialCaught();
                 _shiftCatches++;
@@ -1534,6 +1656,17 @@ namespace NightCafe.Core
             _score.RegisterMiss();
             barista.ShowMissPose(_config.missPoseDuration);
             cup.Drop(laneConfig.barLineY, cupFallGravity, cupFallCarry, cupFallSpin);
+        }
+
+        /// <summary>1.3.0: gold on the tray - and with one stain to go, Sablé wipes one off.</summary>
+        void CaughtGolden()
+        {
+            _shiftGolden++;
+            audioService.Play(GameSfx.ComboBonus);
+            neonFlash.Flash();
+            Say(Quip.GoldenCup);
+            if (_penalty.Stains == _penalty.MaxStains - 1 && _penalty.TryRemoveStain())
+                cat.Play(force: true);
         }
 
         /// <summary>1.2.0: "+1" over the tray, with the streak once it reaches 10 ("+1  x12").</summary>
@@ -1579,9 +1712,17 @@ namespace NightCafe.Core
         void BreakCup(CupController cup)
         {
             Vector2 landing = cup.transform.localPosition;
+            bool golden = cup.Golden;
             spawner.ReturnCup(cup);
 
             ShowBrokenCup(landing);
+            if (golden)
+            {
+                audioService.Play(GameSfx.Miss);
+                cat.Play(); // Sablé still has shards to mop, but nobody is blamed
+                return;
+            }
+
             TutorialMissed();
             audioService.Play(GameSfx.Miss);
             _haptics.OneShot(audioConfig.missHapticMs);

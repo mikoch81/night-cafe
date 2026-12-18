@@ -19,7 +19,9 @@ namespace NightCafe.Services
         /// <summary>Noir knocks a stool over; a few presses set it back up.</summary>
         LadderRepair,
         /// <summary>The terrible ten seconds: one espresso machine goes haywire and fires cups at full blast.</summary>
-        MachineFrenzy
+        MachineFrenzy,
+        /// <summary>1.3.0: the power goes out; the café is only seen when lightning strikes.</summary>
+        Blackout
     }
 
     /// <summary>The level and event numbers of a mode (ModeConfig).</summary>
@@ -62,6 +64,10 @@ namespace NightCafe.Services
         public readonly float FrenzyGapShrink;
         public readonly float FrenzyGapMin;
         public readonly float FrenzyBreather;
+        public readonly int BlackoutFromLevel;
+        public readonly float FirstBlackoutDelay;
+        public readonly float BlackoutSeconds;
+        public readonly float BlackoutGap;
 
         public EventSettings(int[] levelThresholds, int levelEvery, int catFromLevel, int rushFromLevel, int laddersFromLevel,
             int speedUpFromLevel, float eventGap, float eventGapShrink, float eventGapMin,
@@ -71,7 +77,9 @@ namespace NightCafe.Services
             float ladderToppledMaxSeconds, float catOnLadderSeconds, float introDelay,
             int quietFromLevel, int quietPoints, int quietGapMin, int quietGapMax,
             int frenzyFromLevel = int.MaxValue, float firstFrenzyDelay = 15f, float frenzySeconds = 10f, float frenzyGap = 75f,
-            float frenzyGapShrink = 0f, float frenzyGapMin = 75f, float frenzyBreather = 5f)
+            float frenzyGapShrink = 0f, float frenzyGapMin = 75f, float frenzyBreather = 5f,
+            int blackoutFromLevel = int.MaxValue, float firstBlackoutDelay = 25f, float blackoutSeconds = 8f,
+            float blackoutGap = 90f)
         {
             LevelThresholds = levelThresholds ?? Array.Empty<int>();
             LevelEvery = Mathf.Max(1, levelEvery);
@@ -108,6 +116,10 @@ namespace NightCafe.Services
             FrenzyGapShrink = Mathf.Max(0f, frenzyGapShrink);
             FrenzyGapMin = Mathf.Max(1f, Mathf.Min(frenzyGapMin, FrenzyGap));
             FrenzyBreather = Mathf.Max(0f, frenzyBreather);
+            BlackoutFromLevel = blackoutFromLevel;
+            FirstBlackoutDelay = Mathf.Max(0f, firstBlackoutDelay);
+            BlackoutSeconds = Mathf.Max(1f, blackoutSeconds);
+            BlackoutGap = Mathf.Max(1f, blackoutGap);
         }
 
         /// <summary>
@@ -166,6 +178,7 @@ namespace NightCafe.Services
         float _untilEvent;
         float _untilRush;
         float _untilFrenzy;
+        float _untilBlackout;
         bool _frenzyDue;       // its clock ran out while the cat or Noir was busy: nothing new starts until it has had its turn
         int _lastLevel;
 
@@ -181,6 +194,7 @@ namespace NightCafe.Services
             _untilEvent = _settings.EventGap;
             _untilRush = _settings.FirstRushDelay;
             _untilFrenzy = _settings.FirstFrenzyDelay;
+            _untilBlackout = _settings.FirstBlackoutDelay;
             _frenzyDue = false;
             _lastLevel = 0;
             Array.Clear(_seen, 0, _seen.Length);
@@ -192,7 +206,7 @@ namespace NightCafe.Services
         /// <param name="baristaUp">Miro stands on a stool: only then can Noir shake one under him.</param>
         /// <param name="frenzyActive">A machine is going haywire: everything else waits for it.</param>
         public ShiftEvent Tick(float dt, int level, bool smallEventActive, bool rushActive, bool quiet = false,
-            bool baristaUp = true, bool frenzyActive = false)
+            bool baristaUp = true, bool frenzyActive = false, bool blackoutActive = false)
         {
             // A level that unlocks something new shows it soon, not a whole gap later
             // (review 2026-09-26: the ladders only turned up two levels after they unlocked).
@@ -203,7 +217,7 @@ namespace NightCafe.Services
                 _lastLevel = level;
             }
 
-            if (quiet || frenzyActive)
+            if (quiet || frenzyActive || blackoutActive)
                 return ShiftEvent.None;
 
             // The terrible ten seconds (level 5+): its clock runs outside rush hours; when it runs
@@ -222,6 +236,18 @@ namespace NightCafe.Services
                     _frenzyDue = false;
                     _untilFrenzy = _settings.FrenzyGapAt(level); // counted from its end, see FrenzyEnded
                     return ShiftEvent.MachineFrenzy;
+                }
+            }
+
+            // The blackout (1.3.0) has its own clock like the terrible ten and never lands on
+            // top of it, a rush hour, the cat or Noir.
+            if (level >= _settings.BlackoutFromLevel && !rushActive)
+            {
+                _untilBlackout -= dt;
+                if (_untilBlackout <= 0f && !smallEventActive && !_frenzyDue)
+                {
+                    _untilBlackout = _settings.BlackoutGap; // counted from its end, see BlackoutEnded
+                    return ShiftEvent.Blackout;
                 }
             }
 
@@ -257,6 +283,13 @@ namespace NightCafe.Services
         public void FrenzyEnded(int level)
         {
             _untilFrenzy = _settings.FrenzyGapAt(level);
+            _untilEvent = Mathf.Max(_untilEvent, _settings.FrenzyBreather);
+        }
+
+        /// <summary>The next blackout is counted from the end of this one; the cat and Noir wait a breath.</summary>
+        public void BlackoutEnded()
+        {
+            _untilBlackout = _settings.BlackoutGap;
             _untilEvent = Mathf.Max(_untilEvent, _settings.FrenzyBreather);
         }
 

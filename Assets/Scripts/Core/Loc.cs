@@ -49,6 +49,8 @@ namespace NightCafe.Core
         QuietSpell,
         FullSpeed,
         TerribleTen,
+        Blackout,
+        TipPop,
         Brew,
         TutorialButtons,
         TutorialCatch,
@@ -112,6 +114,8 @@ namespace NightCafe.Core
             Add(Txt.QuietSpell, "QUIET SPELL", "CHWILA SPOKOJU");
             Add(Txt.FullSpeed, "FULL SPEED", "PEŁNA PARA");
             Add(Txt.TerribleTen, "TERRIBLE TEN", "STRASZNA DZIESIĄTKA");
+            Add(Txt.Blackout, "BLACKOUT", "AWARIA PRĄDU");
+            Add(Txt.TipPop, "TIP +{0}", "NAPIWEK +{0}");
             Add(Txt.Brew, "BREW", "PARZENIE");
             Add(Txt.TutorialButtons, "Press the glowing button:\nI'll run to that machine.", "Wciśnij świecący przycisk:\npobiegnę pod ten ekspres.");
             Add(Txt.TutorialCatch, "Catch every cup\nat the end of its shelf!", "Łap każdy kubek\nna końcu półki!");

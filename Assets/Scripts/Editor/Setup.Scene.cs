@@ -57,6 +57,7 @@ namespace NightCafe.EditorTools
             (FlashFx neon, FlashFx dim) = BuildScreenFx(screenRoot);
             SpriteSequenceFx neonCat = BuildNeonCat(screenRoot, laneConfig);
             WindowLifeView windowLife = BuildWindowLife(screenRoot);
+            SpriteRenderer tipCoin = BuildTipCoin(screenRoot);
             OrderPanelView orderPanel = BuildOrderPanel(screenRoot, laneConfig, monoFont);
             (HudView hud, TitleToggleView toggles, ClockWidget clock, TitleProps titleProps) = BuildHud(screenRoot, monoFont);
             ScreenStyleApplier styleApplier = BuildStyleApplier(screenRoot, laneConfig, planks, steps, barista, cat, stains, brokenFx, orderPanel,
@@ -114,6 +115,7 @@ namespace NightCafe.EditorTools
                 so.FindProperty("screenDim").objectReferenceValue = dim;
                 so.FindProperty("neonCat").objectReferenceValue = neonCat;
                 so.FindProperty("windowLife").objectReferenceValue = windowLife;
+                so.FindProperty("tipCoin").objectReferenceValue = tipCoin;
                 so.FindProperty("titleToggles").objectReferenceValue = toggles;
                 so.FindProperty("audioService").objectReferenceValue = audioService;
                 so.FindProperty("pointer").objectReferenceValue = pointer;
@@ -421,6 +423,62 @@ namespace NightCafe.EditorTools
                 SetArray(so.FindProperty("drops"), drops);
             });
             return view;
+        }
+
+        /// <summary>1.3.0: the tip a guest leaves at one of Miro's spots; the game loop places and shows it.</summary>
+        static SpriteRenderer BuildTipCoin(Transform screenRoot)
+        {
+            var go = Child("TipCoin", screenRoot);
+            go.transform.localScale = Vector3.one * 0.5f;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = CoinSprite();
+            renderer.enabled = false;
+            SetSorting(renderer, Core.SortingLayers.Segments, 40);
+            return renderer;
+        }
+
+        /// <summary>A gold disc with an inked rim and a highlight, one unit across.</summary>
+        static Sprite CoinSprite()
+        {
+            const string path = SettingsDir + "/TipCoin.png";
+            var existing = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            if (existing != null)
+                return existing;
+
+            const int size = 64;
+            var ink = new Color(0.16f, 0.10f, 0.06f);
+            var gold = new Color(1f, 0.80f, 0.22f);
+            var shine = new Color(1f, 0.95f, 0.65f);
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                var p = new Vector2(x + 0.5f - size / 2f, y + 0.5f - size / 2f);
+                float d = p.magnitude / (size / 2f);
+                Color c = d > 1f ? Color.clear
+                    : d > 0.86f ? ink
+                    : d > 0.62f && d < 0.70f ? Color.Lerp(gold, ink, 0.45f)
+                    : Vector2.Distance(p, new Vector2(-8f, 9f)) < 7f ? shine
+                    : gold;
+                texture.SetPixel(x, y, c);
+            }
+
+            texture.Apply();
+            File.WriteAllBytes(path, texture.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(texture);
+            AssetDatabase.ImportAsset(path);
+
+            if (AssetImporter.GetAtPath(path) is TextureImporter importer)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = size;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+
+            return AssetDatabase.LoadAssetAtPath<Sprite>(path);
         }
 
         static void SetArray(SerializedProperty array, UnityEngine.Object[] items)

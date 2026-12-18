@@ -37,11 +37,24 @@ namespace NightCafe.Services
         public event Action BreatherTriggered;
         public event Action RolloverOccurred;
 
-        public void RegisterCatch()
+        /// <summary>Points outside the catches (a tip, 1.3.0): the streak is left alone.</summary>
+        public void AddBonus(int points)
+        {
+            if (points <= 0)
+                return;
+
+            int before = _total;
+            _total += points;
+            ScoreChanged?.Invoke(DisplayScore);
+            RaiseThresholdEvents(before, _total);
+        }
+
+        /// <param name="worth">How many ordinary catches this cup counts for (a golden cup: several).</param>
+        public void RegisterCatch(int worth = 1)
         {
             int before = _total;
 
-            _total += _settings.PointsPerCatch;
+            _total += _settings.PointsPerCatch * Math.Max(1, worth);
             _combo++;
 
             bool bonus = _combo % _settings.ComboBonusEvery == 0;

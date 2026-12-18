@@ -176,8 +176,21 @@ namespace NightCafe.Gameplay
             }
         }
 
+        /// <summary>1.3.0: a golden cup - worth more, costs nothing when missed.</summary>
+        public bool Golden { get; private set; }
+
+        static readonly Color Gold = new(1f, 0.80f, 0.18f);
+
+        public void Gild()
+        {
+            Golden = true;
+            if (spriteRenderer != null)
+                spriteRenderer.color = Gold;
+        }
+
         public void Despawn()
         {
+            Golden = false;
             Paint(0, CupSkin.Style != null ? CupSkin.DefaultTint : _defaultTint); // Mode A never paints, so a cup last used in Mode B must not keep its colour
             _running = false;
             _falling = false;
