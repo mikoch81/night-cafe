@@ -428,6 +428,8 @@ namespace NightCafe.Core
         }
         const float BlackoutDark = 0.84f;
         static readonly Vector2 TipOffset = new(0f, -0.35f);
+        const float EventPoseSeconds = 0.6f; // 1.3.0: Miro's reach, cheer and flinch
+        Sprite _plainCoin;
         int _shiftTips;
         int _shiftGolden;
         int _shiftShooed;
@@ -731,6 +733,7 @@ namespace NightCafe.Core
             _haptics.Pattern(HapticPatterns.Pulses(2, audioConfig.missHapticMs, 60));
             hud.SetCountdown(Txt.Blackout, Mathf.CeilToInt(_blackoutLeft));
             Say(Quip.BlackoutStart);
+            barista.ShowFlinchPose(EventPoseSeconds);
         }
 
         void UpdateBlackout(float dt)
@@ -783,6 +786,8 @@ namespace NightCafe.Core
             {
                 case TipChange.Appeared:
                     tipCoin.transform.localPosition = laneConfig.GetBaristaSlot((LanePosition)_tips.Lane) + TipOffset;
+                    _plainCoin ??= tipCoin.sprite;
+                    tipCoin.sprite = EffectiveStyle != null && EffectiveStyle.tipCoin != null ? EffectiveStyle.tipCoin : _plainCoin;
                     tipCoin.enabled = true;
                     break;
                 case TipChange.Collected:
@@ -792,6 +797,7 @@ namespace NightCafe.Core
                     audioService.Play(GameSfx.ComboBonus);
                     _haptics.OneShot(audioConfig.catchHapticMs);
                     _shiftTips++;
+                    barista.ShowCoinPose(EventPoseSeconds);
                     break;
                 case TipChange.Left:
                     tipCoin.enabled = false;
@@ -1800,7 +1806,10 @@ namespace NightCafe.Core
                 if (_score.Combo == 50) Grant(Award.Streak50);
                 _tempo.RegisterCatch();
                 _orders.RegisterCorrectCatch();
-                barista.ShowCatchPose(_config.catchPoseDuration);
+                if (golden)
+                    barista.ShowCheerPose(EventPoseSeconds);
+                else
+                    barista.ShowCatchPose(_config.catchPoseDuration);
                 audioService.Play(GameSfx.Catch);
                 _haptics.OneShot(audioConfig.catchHapticMs);
                 return;

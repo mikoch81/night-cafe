@@ -384,3 +384,48 @@ Wygenerowane przez Michała na płatnych planach (prawa komercyjne, `art/audio/L
 | `sfx_gameover.wav` | ElevenLabs | Small brass bell above a café door rings once as the door closes, then quiet |
 | `sfx_brew_alarm.wav` | ElevenLabs | Kitchen timer ding, single bright ceramic-like bell, short |
 | `sfx_click.wav` | ElevenLabs | Small metal toggle switch click, single, crisp, close |
+
+## 24–25 — Runda 1.3.0 (2026-12-18, Midjourney V9 przez Chrome)
+
+Miro dostał trzy pozy do nowych zdarzeń: sięga po napiwek, cieszy się ze złotego kubka, kuli się przy
+błyskawicy. Dwie pierwsze próby chybiły: V7 z `--oref` dał krępą postać przodem, V9 z samym `--sref`
+dobry styl, ale innego człowieka. Trafiła trzecia: **arkusz 13 jako obraz w prompcie** (`--iw 1.5`) plus ten
+sam arkusz jako `--sref`, z opisem wyglądu słowami. V9 nie obsługuje `--oref`/`--ow`.
+
+### 24 — Miro, pozy zdarzeń (obraz + styl: 13_miro_sheet, upscale 4K)
+```
+<url arkusza 13> character sheet of the same slim teenage boy barista with fair skin, rosy cheeks,
+tousled light brown hair under a dark flat cap, cream shirt with rolled sleeves, thin black tie, long
+brown apron down to the shins, dark trousers, strict side profile view facing right, three full-body
+poses in one row on a plain white background with wide white space between them: bending forward at the
+waist and reaching one hand down to pick up a small gold coin from a waist-high surface in front of him;
+standing tall and cheering with one fist punched high in the air and a happy open smile; flinching in
+fright, knees bent, shoulders hunched, both arms raised to shield his head, eyes squeezed shut; ink line
+illustration with flat colour fills, thick confident black outlines, warm palette of amber, cream and
+dark brown, same character and proportions in every pose, big readable silhouette, evenly spaced, feet
+on the same line --ar 5:2 --iw 1.5 --sref <url arkusza 13> --sw 100 --style raw --no text, labels,
+numbers, signature, background, shading, gradients, photo, 3d, tray, cups, front view
+```
+Wariant 4, pozy 1, 3 i 4 (druga, z tacą, pominięta). Cięcie: monety spadające z ręki i kursor zamalowane
+kolorem tła, potem
+`cut_sheet.py … --prefix miro --names coin skip cheer flinch --floor 1319 --split 880 1930 2540`;
+białe kieszenie między ręką a tułowiem (`-fuzz 7% -transparent` poniżej 30 % wysokości, żeby nie ruszyć
+białek oczu) i cień pod stopami (dolne 56 rzędów, `-fuzz 16% -transparent "srgb(225,200,172)"`) zdjęte
+w ImageMagick.
+
+### 25 — Rekwizyty: moneta napiwku (styl: 16_cups)
+```
+five small café props in one row on a plain white background, evenly spaced with wide white space
+between them, side view: a shiny gold ceramic coffee cup with the handle on the right, a single gold
+coin seen from the front with a simple star in the middle, a small stack of three gold coins, a small
+glass tip jar with a few coins inside, a small brass service bell; ink line illustration with flat
+colour fills, thick confident black outlines, soft paper grain, small glossy highlight on each, warm
+palette of gold, amber, cream and dark brown --ar 5:2 --sref <url arkusza 16> --sw 100 --style raw
+--no text, letters, numbers, labels, saucer, spoon, steam, coffee, background, shadow, gradients, photo, 3d
+```
+Wariant 1, użyta tylko moneta z gwiazdką (`tip_coin.png`, przesunięta z pomarańczu w złoto
+`-modulate 106,112,107`). Złoty kubek zostaje malowanym zestawem z poświatą, bo kubek z arkusza ma inny
+kształt niż kubki w grze. Koty przy błyskawicy i trzecia klatka Sablé: niezrobione.
+
+Pobieranie: Chrome zatrzymał pobieranie plików na oknie zapisu, więc arkusz 24 jest złożony z sześciu
+zrzutów karty w skali 1:1 (3456×1376), a 25 to oryginalny plik 1728×688.

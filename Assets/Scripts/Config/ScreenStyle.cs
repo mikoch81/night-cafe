@@ -68,6 +68,12 @@ namespace NightCafe.Config
         [Header("Café troublemakers (1.1.0) - optional; without them Sablé stands in")]
         [Tooltip("Miro shooing a cat with a tea towel: over his head, then whipped forward.")]
         public Sprite baristaShooA;
+        [Tooltip("1.3.0, optional: Miro reaching for a tip, cheering at a golden cup, ducking from lightning.")]
+        public Sprite baristaCoin;
+        public Sprite baristaCheer;
+        public Sprite baristaFlinch;
+        [Tooltip("1.3.0, optional: the painted tip coin; without it the scene's plain gold disc stays.")]
+        public Sprite tipCoin;
         public Sprite baristaShooB;
         [Tooltip("Paprika, the ginger stray who naps on the stools: trot A/B, lounging, thrown.")]
         public Sprite strayTrotA;

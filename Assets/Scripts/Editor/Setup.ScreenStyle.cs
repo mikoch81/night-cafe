@@ -52,6 +52,8 @@ namespace NightCafe.EditorTools
             ("bumperWalkA", "noir_walk_a.png"), ("bumperWalkB", "noir_walk_b.png"), ("bumperBump", "noir_bump.png"),
             ("bumperRear", "noir_rear.png"), ("bumperTailA", "noir_tail_a.png"), ("bumperTailB", "noir_tail_b.png"),
             ("stepBroken", "step_broken.png"),
+            ("baristaCoin", "miro_coin.png"), ("baristaCheer", "miro_cheer.png"), ("baristaFlinch", "miro_flinch.png"),
+            ("tipCoin", "tip_coin.png"), // 1.3.0, art/midjourney 24-25
         };
 
         const string HandBoldFontPath = FontDir + "/CabinSketch-Bold.ttf";
@@ -158,6 +160,10 @@ namespace NightCafe.EditorTools
             }
 
             art.baristaShooA = found["baristaShooA"];
+            art.baristaCoin = found["baristaCoin"];
+            art.baristaCheer = found["baristaCheer"];
+            art.baristaFlinch = found["baristaFlinch"];
+            art.tipCoin = found["tipCoin"];
             art.baristaShooB = found["baristaShooB"] ?? found["baristaShooA"];
             art.strayTrotA = found["strayTrotA"];
             art.strayTrotB = found["strayTrotB"] ?? found["strayTrotA"];

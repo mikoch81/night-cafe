@@ -33,6 +33,7 @@ namespace NightCafe.Gameplay
         [Tooltip("Shooing with the tea towel (review 2026-09-26): over his head, then whipped forward.")]
         [SerializeField] Sprite shooPoseA;
         [SerializeField] Sprite shooPoseB;
+        Sprite coinPose, cheerPose, flinchPose; // 1.3.0, set by the screen style only
 
         [Header("Event actions (1.1.0)")]
         [SerializeField] float shooSeconds = 0.6f;
@@ -178,6 +179,21 @@ namespace NightCafe.Gameplay
             if (_act != Act.Tumble)
                 _act = Act.None;
             spriteRenderer.sprite = missPose;
+            _poseTimer = duration;
+        }
+
+        /// <summary>1.3.0: reaching for a tip, cheering at a golden cup, ducking from lightning.</summary>
+        public void ShowCoinPose(float duration) => ShowEventPose(coinPose, duration);
+        public void ShowCheerPose(float duration) => ShowEventPose(cheerPose != null ? cheerPose : catchPose, duration);
+        public void ShowFlinchPose(float duration) => ShowEventPose(flinchPose, duration);
+
+        // A style without the pose (RETRO) keeps whatever he is doing; so does an act in progress.
+        void ShowEventPose(Sprite pose, float duration)
+        {
+            if (pose == null || _act != Act.None || _idleWipe || _climbing)
+                return;
+            _wipeTimer = 0f;
+            spriteRenderer.sprite = pose;
             _poseTimer = duration;
         }
 
@@ -384,6 +400,13 @@ namespace NightCafe.Gameplay
         }
 
         public void SetReachPose(Sprite reach) => reachPose = reach != null ? reach : reachPose;
+
+        public void SetEventPoses(Sprite coin, Sprite cheer, Sprite flinch)
+        {
+            coinPose = coin;
+            cheerPose = cheer;
+            flinchPose = flinch;
+        }
 
         public void SetShooPoses(Sprite a, Sprite b)
         {

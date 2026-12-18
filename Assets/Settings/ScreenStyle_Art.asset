@@ -40,6 +40,10 @@ MonoBehaviour:
   catA: {fileID: 21300000, guid: 1ff10d3b7636d4289a6cb9582c9f158f, type: 3}
   catB: {fileID: 21300000, guid: eae5d4bcbfa42f2228e670979871fee0, type: 3}
   baristaShooA: {fileID: 21300000, guid: 97b6f826e4456884482289a4e0badde6, type: 3}
+  baristaCoin: {fileID: 21300000, guid: 140295cb0a136114ab05ced8d313a106, type: 3}
+  baristaCheer: {fileID: 21300000, guid: 89dd65310f5d51b4ea754bf9aec34b30, type: 3}
+  baristaFlinch: {fileID: 21300000, guid: 9e96f5af7db26604bba9ba11f9446cc4, type: 3}
+  tipCoin: {fileID: 21300000, guid: a31b84e9c1aee134983f5eeda441db85, type: 3}
   baristaShooB: {fileID: 21300000, guid: 1441d20e211fada499f2a05dd6e7732f, type: 3}
   strayTrotA: {fileID: 21300000, guid: b7c18251a4e8e5346bb403a496fe097e, type: 3}
   strayTrotB: {fileID: 21300000, guid: 8acb51973cd5e4849802cd16685ebaf9, type: 3}

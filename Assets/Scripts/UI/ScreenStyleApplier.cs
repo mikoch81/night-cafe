@@ -139,6 +139,7 @@ namespace NightCafe.UI
                 barista.SetPoses(style.baristaUp, style.baristaDown, style.baristaCatch, style.baristaMiss, style.baristaWipe);
                 barista.SetReachPose(style.baristaReach);
                 barista.SetShooPoses(style.baristaShooA, style.baristaShooB);
+                barista.SetEventPoses(style.baristaCoin, style.baristaCheer, style.baristaFlinch);
                 barista.SetScale(baristaScale * style.baristaScale);
                 barista.SetOffset(style.baristaOffset);
                 barista.SetMoveSeconds(style.moveSeconds);
