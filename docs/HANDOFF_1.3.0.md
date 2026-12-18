@@ -22,11 +22,10 @@ prompcie (`--iw 1.5`) i jako `--sref`. Niezrobione z planu: koty spłoszone bły
 Sablé, przechodnie z parasolami, złoty kubek z arkusza (zostaje malowany zestaw z poświatą).
 Chrome wstrzymuje pobieranie plików na oknie zapisu, więc arkusz 24 jest złożony ze zrzutów karty 1:1.
 
-## Play Console (usługi gier) — wersje robocze, NIEOPUBLIKOWANE
+## Play Console (usługi gier) — opublikowane 2026-12-18
 
 Cztery osiągnięcia z ikonami i polskimi tekstami: Golden cup `…EAIQEg` (10 pkt), Lights out `…EAIQEw` (15),
-Regular `…EAIQFA` (20), Full cupboard `…EAIQFQ` (30). Razem 235 z 2000 punktów. Do publikacji:
-*Osiągnięcia* → „Sprawdź i opublikuj”, na samym końcu rundy. Przed publikacją działają tylko u testerów.
+Regular `…EAIQFA` (20), Full cupboard `…EAIQFQ` (30). Razem 235 z 2000 punktów. Opublikowane 2026-12-18 po teście ze Sklepu.
 
 ## Wydanie
 
@@ -45,8 +44,9 @@ Regular `…EAIQFA` (20), Full cupboard `…EAIQFQ` (30). Razem 235 z 2000 punkt
    `[ UDOSTĘPNIJ ]` po wyzwaniu dnia, prośba o ocenę (po 5 zmianach, przy rekordzie), 59–60 fps.
    Gdy logowanie nie działa: brakuje reguły keep, szukać `ClassNotFoundException` / `NoSuchMethodError` w logcat.
 2. Uwagi Michała do etapów 1–3 i 5 (balans napiwków, złotych kubków i awarii; odstęp wierszy MENU 0,68).
-3. Opublikować usługi gier, wersję przenieść na produkcję; wysyłkę do sprawdzenia klika Michał.
-4. `git push`, PR `release/1.3.0` → master, tag `v1.3.0`.
+3. Wersja produkcyjna 5 (1.3.0) zapisana 2026-12-18 (pełne wdrożenie). **Michał: Przegląd publikowanych zmian →
+   „Prześlij 1 zmianę do sprawdzenia”.**
+4. PR #4 `release/1.3.0` → master do scalenia; po wydaniu tag `v1.3.0`.
 5. Po wydaniu: nowe zrzuty i zwiastun, promocja z planu rundy. Zarabianie odłożone (ok. 500 aktywnych urządzeń).
 
 ## Znane braki
