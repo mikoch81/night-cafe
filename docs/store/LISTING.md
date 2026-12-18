@@ -85,6 +85,13 @@ krawędzi. Trzy stłuczki i zmiana skończona. Kot Sablé sprząta — i czasem 
 - EN: `The café comes alive: rain and winter snow on the glass, passing headlights, a night that moves on as you level up. New: golden cups, power cuts lit by lightning, tips left on the counter. Three daily tasks, a day streak and four cup sets to unlock, four new achievements, and you can share your daily challenge score.`
 - PL: `Kawiarnia ożyła: deszcz i zimowy śnieg na szybie, światła aut, noc mijająca z kolejnymi poziomami. Nowości: złote kubki, awarie prądu rozświetlane błyskawicami, napiwki na ladzie. Trzy zadania dnia, seria dni i cztery zestawy kubków do odblokowania, cztery nowe osiągnięcia i udostępnianie wyniku wyzwania dnia.`
 
+## Screenshots 1.3.0 (2026-12-18)
+
+`docs/store/shots/`, 2424x1363, English, staged in the editor's play mode (reflection through `unity cmd eval`,
+`Time.timeScale = 0` at the right moment, `capture_game_view`): title with the TASKS card, a golden cup with a
+tip on the floor, a blackout at a lightning flash, the daily tasks page, mode B with the winter cups. The
+1.0.0 set they replace is in git history. Not yet uploaded to the listing.
+
 ## Publishing the privacy policy
 
 GitHub Pages from the repo's `docs/` folder is enough (Settings → Pages → Deploy from branch →
