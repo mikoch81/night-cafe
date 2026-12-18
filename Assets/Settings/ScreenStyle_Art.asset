@@ -93,11 +93,11 @@ MonoBehaviour:
   - {x: -4.9, y: -1.05}
   - {x: -2.9, y: -1.05}
   - {x: -0.9, y: -1.05}
-  - {x: -3.9, y: -3.05}
-  - {x: -1.9, y: -3.05}
-  - {x: 0.1, y: -3.05}
+  - {x: -4.4, y: -3.05}
+  - {x: -2.4, y: -3.05}
+  - {x: -0.4, y: -3.05}
   - {x: 1.1, y: -1.05}
-  - {x: 2.1, y: -3.05}
+  - {x: 1.6, y: -3.05}
   toggleLabelOffset: {x: 0, y: -0.25}
   resultPosition: {x: 0, y: -0.3}
   digitFont: {fileID: 11400000, guid: bbef14d31d2c82909b8006af5ee66ab1, type: 2}
@@ -109,3 +109,25 @@ MonoBehaviour:
   stainScale: 1
   machineHeadScale: 0.34
   brokenCupScale: 0.7
+  cupSets:
+  - {fileID: 21300000, guid: 41ebe062cfa5aee488ba4b99c8cb0cef, type: 3}
+  - {fileID: 21300000, guid: 9a7510ab1cecb9a4381dbacd5191f0e4, type: 3}
+  - {fileID: 21300000, guid: ccfef1d0226513f4e9bc67dc40a0eab6, type: 3}
+  - {fileID: 21300000, guid: 04658c65e727ff346baaaaee03f8dc30, type: 3}
+  - {fileID: 21300000, guid: c83fba5fbd858a94692e75729618376d, type: 3}
+  - {fileID: 21300000, guid: 4cd62f557763f6644a30b02735530081, type: 3}
+  - {fileID: 21300000, guid: df69794f9ac9c4f4fbcde821b9d3b779, type: 3}
+  - {fileID: 21300000, guid: d284f15b6f3fe314aae3f46a4edb493b, type: 3}
+  - {fileID: 21300000, guid: 5e69d300c7c1c2b4a90e5f2d7f8fabdc, type: 3}
+  - {fileID: 21300000, guid: 4202679c3064f194d93a397f9ebc94c0, type: 3}
+  - {fileID: 21300000, guid: ad535b78701f8864686eaeb2b8de07cf, type: 3}
+  - {fileID: 21300000, guid: 0b2bb3290eef71048bb7f2ae63f205da, type: 3}
+  - {fileID: 21300000, guid: 176202a3dd5f18744ae842b99156496b, type: 3}
+  - {fileID: 21300000, guid: cdf05b97e1087ae45998b48a1cee86a6, type: 3}
+  - {fileID: 21300000, guid: fbb938454a65d6c45b4a93b60ada52de, type: 3}
+  - {fileID: 21300000, guid: e73e90cd20f6dc244aa7bd07278ee018, type: 3}
+  - {fileID: 21300000, guid: a1fcad484ce34d44f9eaad4515985c1c, type: 3}
+  - {fileID: 21300000, guid: 84f7aef054b5b434ab84c782df5fd3f4, type: 3}
+  - {fileID: 21300000, guid: ab14f9bb6ec1caf428c8d43beca9b74c, type: 3}
+  - {fileID: 21300000, guid: 51d39b85877185e4497643f84f2bc197, type: 3}
+  cupGlow: {fileID: 21300000, guid: e5677c816379e4d4dae6f057b81e2899, type: 3}

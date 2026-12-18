@@ -50,6 +50,13 @@ namespace NightCafe.UI
         [SerializeField] TMP_Text backRow;
         [Tooltip("1.3.0: the cup-set row on the daily missions page (the scores page with other words).")]
         [SerializeField] TMP_Text cupsRow;
+        [Tooltip("1.3.0: the cup set on the main page; a tap picks the next unlocked one.")]
+        [SerializeField] TMP_Text cupSetRow;
+
+        string _cups = "";
+
+        /// <summary>The words of the cup-set row ("CUPS  PORCELAIN"); shown at the next Render.</summary>
+        public void SetCups(string text) => _cups = text;
         [Tooltip("Tap box around a row, in LCD units.")]
         [SerializeField] Vector2 rowHitSize = new(6.2f, 0.8f);
         [SerializeField] Color ink = new(0.23f, 0.16f, 0.11f);
@@ -111,6 +118,7 @@ namespace NightCafe.UI
             Set(musicRow, $"{Loc.T(Txt.Music)}  {Loc.OnOff(settings.MusicEnabled)}", ink);
             Set(soundRow, $"{Loc.T(Txt.Sound)}  {Loc.OnOff(settings.SfxEnabled)}", ink);
             Set(modeRow, $"{Loc.T(Txt.Mode)}  {mode.Letter()}", ink);
+            Set(cupSetRow, _cups, ink);
             Set(scoresRow, Loc.T(Txt.TopTen), ink);
             Set(onlineRow, Loc.T(Txt.OnlineTopTen), _online ? ink : fadedInk);
             Set(languageRow, Loc.T(Txt.LanguageRow), ink);
@@ -200,6 +208,7 @@ namespace NightCafe.UI
             Try(musicRow, MenuAction.ToggleMusic);
             Try(soundRow, MenuAction.ToggleSound);
             Try(modeRow, MenuAction.FlipMode);
+            Try(cupSetRow, MenuAction.NextCupSet);
             Try(scoresRow, MenuAction.ShowScores);
             Try(onlineRow, MenuAction.OnlineScores, _online);
             Try(languageRow, MenuAction.ToggleLanguage);

@@ -138,14 +138,16 @@ namespace NightCafe.EditorTools
             GameObject gameOverPanel = Child("GameOverPanel", root);
             GameObject resultGroup = Child("ResultGroup", gameOverPanel.transform);
             SpriteRenderer resultCard = Prop("ResultCard", resultGroup.transform);
-            TMP_Text gameOverHeader = WorldText("GameOverHeader", resultGroup.transform, new Vector2(0f, 1.55f),
+            // 1.3.0: the lines sit a little higher and closer, so a two-line footer stays on the paper.
+            TMP_Text gameOverHeader = WorldText("GameOverHeader", resultGroup.transform, new Vector2(0f, 1.75f),
                 "END OF SHIFT", 5.5f, monoFont, ActiveAmber, 0, new Vector2(8f, 1f));
-            TMP_Text gameOverScore = WorldText("GameOverScore", resultGroup.transform, new Vector2(0f, 0.45f),
+            TMP_Text gameOverScore = WorldText("GameOverScore", resultGroup.transform, new Vector2(0f, 0.65f),
                 "000", 12f, digitFont, ActiveAmber, 0, new Vector2(8f, 1.6f));
-            TMP_Text gameOverRecord = WorldText("GameOverRecord", resultGroup.transform, new Vector2(0f, -0.65f),
+            TMP_Text gameOverRecord = WorldText("GameOverRecord", resultGroup.transform, new Vector2(0f, -0.42f),
                 "BEST 000", 5f, monoFont, ActiveAmber, 0, new Vector2(8f, 0.9f));
-            TMP_Text gameOverFooter = WorldText("GameOverFooter", resultGroup.transform, new Vector2(0f, -1.6f),
-                "TAP TO RESTART", 4.2f, monoFont, ActiveAmber, 0, new Vector2(8f, 1.4f));
+            TMP_Text gameOverFooter = WorldText("GameOverFooter", resultGroup.transform, new Vector2(0f, -1.3f),
+                "TAP TO RESTART", 4f, monoFont, ActiveAmber, 0, new Vector2(8f, 1.4f));
+            gameOverFooter.lineSpacing = -18f;
             // Under the paper, on the dimmed café: amber like the HUD, not ink.
             TMP_Text gameOverShare = WorldText("GameOverShare", resultGroup.transform, new Vector2(0f, -2.95f),
                 "[ SHARE ]", 4.6f, monoFont, ActiveAmber, 0, new Vector2(4f, 0.7f));
@@ -295,13 +297,14 @@ namespace NightCafe.EditorTools
             TMP_Text header = Row("MenuHeader", panel.transform, 3.5f, "PAUSED", 6.4f);
 
             GameObject main = Child("MainPage", panel.transform);
-            // Nine rows 0.76 apart, 0.72 before 1.2.0 (1.1.0 added ONLINE TOP 10 and LANGUAGE); the view sets the words.
-            const float step = 0.76f;
+            // Ten rows 0.68 apart (1.3.0 added CUPS; nine were 0.76 apart); the view sets the words.
+            const float step = 0.68f;
             float y = 2.75f;
             TMP_Text resume = Row("ResumeRow", main.transform, y, "RESUME");
             TMP_Text music = Row("MusicRow", main.transform, y -= step, "MUSIC  ON");
             TMP_Text sound = Row("SoundRow", main.transform, y -= step, "SOUND  ON");
             TMP_Text mode = Row("ModeRow", main.transform, y -= step, "MODE  A");
+            TMP_Text cupSet = Row("CupSetRow", main.transform, y -= step, "CUPS  CLASSIC");
             TMP_Text scores = Row("ScoresRow", main.transform, y -= step, "TOP 10");
             TMP_Text online = Row("OnlineRow", main.transform, y -= step, "ONLINE TOP 10");
             TMP_Text language = Row("LanguageRow", main.transform, y -= step, "LANGUAGE  EN");
@@ -337,9 +340,10 @@ namespace NightCafe.EditorTools
                 so.FindProperty("scoresText").objectReferenceValue = list;
                 so.FindProperty("backRow").objectReferenceValue = back;
                 so.FindProperty("cupsRow").objectReferenceValue = cups;
+                so.FindProperty("cupSetRow").objectReferenceValue = cupSet;
             });
 
-            return (view, card, new[] { header, resume, music, sound, mode, scores, online, language, endShift, quit, list, back, cups });
+            return (view, card, new[] { header, resume, music, sound, mode, scores, online, language, endShift, quit, list, back, cups, cupSet });
         }
 
         /// <summary>A hidden sprite slot the applier fills from the style (Hud layer, under the text).</summary>

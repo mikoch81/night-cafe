@@ -81,6 +81,7 @@ namespace NightCafe.EditorTools
             EnsureSortingLayers(); // before any renderer exists
             EnsureLayers();
             LoadPalette();
+            GenerateCupSets();
             ConfigureSpriteImporters();
             ConfigureDeviceTextures();
             ConfigureEnvironmentTexture();

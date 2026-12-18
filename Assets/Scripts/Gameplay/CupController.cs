@@ -24,14 +24,16 @@ namespace NightCafe.Gameplay
 
         public static void Clear() => Style = null;
 
-        /// <summary>1.3.0 cup sets (Mode A): which painted cup is the base, and its tint.</summary>
-        public static int BaseColour { get; private set; }
-        public static Color SetTint { get; private set; } = Color.white;
+        /// <summary>1.3.0: the chosen cup set as its CupSetCatalog index; 0 = the classic cups.</summary>
+        public static int CupSet { get; private set; }
 
-        public static void Dress(int baseColour, Color tint)
+        public static void Dress(int cupSet) => CupSet = cupSet;
+
+        /// <summary>The set's cup for a slot (an order colour, or ScreenStyle.ModeACup), else the classic one.</summary>
+        public static Sprite Cup(int slot)
         {
-            BaseColour = baseColour;
-            SetTint = tint;
+            Sprite dressed = Style.SetCup(CupSet, slot);
+            return dressed != null ? dressed : Style.CupFor(slot == Config.ScreenStyle.ModeACup ? 0 : slot);
         }
     }
 
@@ -98,8 +100,8 @@ namespace NightCafe.Gameplay
 
             if (CupSkin.Style != null && spriteRenderer != null)
             {
-                spriteRenderer.sprite = CupSkin.Style.CupFor(CupSkin.BaseColour);
-                spriteRenderer.color = CupSkin.DefaultTint * CupSkin.SetTint;
+                spriteRenderer.sprite = CupSkin.Cup(Config.ScreenStyle.ModeACup);
+                spriteRenderer.color = CupSkin.DefaultTint;
                 transform.localScale = Vector3.one * CupSkin.Scale;
             }
 
@@ -177,7 +179,7 @@ namespace NightCafe.Gameplay
 
             if (CupSkin.Style != null && CupSkin.Style.HasPaintedCups)
             {
-                spriteRenderer.sprite = CupSkin.Style.CupFor(colour);
+                spriteRenderer.sprite = CupSkin.Cup(colour);
                 spriteRenderer.color = Color.white;
             }
             else
@@ -191,16 +193,40 @@ namespace NightCafe.Gameplay
 
         static readonly Color Gold = new(1f, 0.80f, 0.18f);
 
+        SpriteRenderer _halo;
+
         public void Gild()
         {
             Golden = true;
-            if (spriteRenderer != null)
-                spriteRenderer.color = Gold;
+            if (spriteRenderer == null)
+                return;
+
+            spriteRenderer.color = Gold;
+
+            // A glow behind it: gold must stand out even among the gold cup set.
+            Sprite glow = CupSkin.Style != null ? CupSkin.Style.cupGlow : null;
+            if (glow == null)
+                return;
+
+            if (_halo == null)
+            {
+                _halo = new GameObject("Halo").AddComponent<SpriteRenderer>();
+                _halo.transform.SetParent(transform, false);
+                _halo.transform.localPosition = new Vector3(0f, 0.7f, 0f);
+                _halo.sortingLayerID = spriteRenderer.sortingLayerID;
+                _halo.sortingOrder = spriteRenderer.sortingOrder - 1;
+                _halo.color = new Color(1f, 0.85f, 0.35f, 0.85f);
+            }
+
+            _halo.sprite = glow;
+            _halo.gameObject.SetActive(true);
         }
 
         public void Despawn()
         {
             Golden = false;
+            if (_halo != null)
+                _halo.gameObject.SetActive(false);
             Paint(0, CupSkin.Style != null ? CupSkin.DefaultTint : _defaultTint); // Mode A never paints, so a cup last used in Mode B must not keep its colour
             _running = false;
             _falling = false;
@@ -247,6 +273,9 @@ namespace NightCafe.Gameplay
 
         void Update()
         {
+            if (Golden && _halo != null)
+                _halo.transform.localScale = Vector3.one * (2.6f + 0.5f * Mathf.Sin(Time.time * 9f));
+
             if (_falling)
             {
                 UpdateFall(Time.deltaTime);

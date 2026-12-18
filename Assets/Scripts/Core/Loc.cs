@@ -105,8 +105,8 @@ namespace NightCafe.Core
 
         static readonly string[] SkinsEn = { "WALNUT", "ASH", "ONYX", "NEON" };
         static readonly string[] SkinsPl = { "ORZECH", "JESION", "ONYKS", "NEON" };
-        static readonly string[] CupSetsEn = { "CLASSIC", "PORCELAIN", "ENAMEL", "WINTER", "MIDNIGHT" };
-        static readonly string[] CupSetsPl = { "KLASYCZNE", "PORCELANA", "EMALIA", "ZIMOWE", "NOCNE" };
+        static readonly string[] CupSetsEn = { "CLASSIC", "PORCELAIN", "ENAMEL", "WINTER", "GOLD" };
+        static readonly string[] CupSetsPl = { "KLASYCZNE", "PORCELANA", "EMALIA", "ZIMOWE", "ZŁOTE" };
         static readonly string[] OrdersEn = { "ESPRESSO", "CARAMEL", "LATTE", "DECAF" };
         static readonly string[] OrdersPl = { "ESPRESSO", "KARMEL", "LATTE", "BEZ KOFEINY" };
 

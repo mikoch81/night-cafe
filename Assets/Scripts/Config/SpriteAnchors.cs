@@ -86,7 +86,12 @@ namespace NightCafe.Config
         public static bool TryGet(string spriteName, out Vector2 pivot) =>
             Pivots.TryGetValue(spriteName, out pivot);
 
-        public static bool TryGet(string spriteName, bool painted, out Vector2 pivot) =>
-            painted ? PaintedPivots.TryGetValue(spriteName, out pivot) : Pivots.TryGetValue(spriteName, out pivot);
+        public static bool TryGet(string spriteName, bool painted, out Vector2 pivot)
+        {
+            // 1.3.0 cup sets (cupset_<id>_<slot>) are repaints of the painted cups: the same foot.
+            if (painted && spriteName.StartsWith("cupset_"))
+                spriteName = "cup_latte";
+            return painted ? PaintedPivots.TryGetValue(spriteName, out pivot) : Pivots.TryGetValue(spriteName, out pivot);
+        }
     }
 }

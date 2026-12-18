@@ -668,6 +668,7 @@ namespace NightCafe.Core
         {
             if (_tutorial)
                 UpdateTutorial();
+            UpdateMissions();
             if (_climbTarget.HasValue)
             {
                 _climbLeft -= dt;
@@ -1198,6 +1199,8 @@ namespace NightCafe.Core
                     break;
                 case MenuAction.NextCupSet:
                     _profile.SelectNextCupSet(); // OnProfileChanged dresses the cups
+                    if (!menu.ShowingScores)
+                        break; // the row on the main page
                     ShowMissionsPage();
                     return;
                 case MenuAction.EndShift:
@@ -1298,13 +1301,7 @@ namespace NightCafe.Core
         string MissionResult(int total)
         {
             string today = DailyChallenge.Today;
-            var shift = new ShiftTally
-            {
-                cups = _shiftCatches, streak = _shiftBestStreak, score = total, tips = _shiftTips,
-                golden = _shiftGolden, shooed = _shiftShooed, repaired = _shiftRepaired, level = _level,
-                blackouts = _shiftBlackouts, daily = _daily
-            };
-            int finished = _profile.AdvanceMissions(today, shift, NightPhases.IsWinter(System.DateTime.Now), _newCupSets);
+            int finished = _profile.AdvanceMissions(today, Tally(total), NightPhases.IsWinter(System.DateTime.Now), _newCupSets);
             if (_profile.DayStreak(today) >= Awards.RegularDays)
                 Grant(Award.Regular);
             if (_profile.AllCupSetsUnlocked)
@@ -1313,6 +1310,39 @@ namespace NightCafe.Core
             if (_newCupSets.Count > 0)
                 return Loc.F(Txt.CupsUnlocked, CupSetName(_newCupSets[0]));
             return finished > 0 ? Loc.T(Txt.MissionDoneNote) : null;
+        }
+
+        ShiftTally Tally(int total) => new()
+        {
+            cups = _shiftCatches, streak = _shiftBestStreak, score = total, tips = _shiftTips,
+            golden = _shiftGolden, shooed = _shiftShooed, repaired = _shiftRepaired, level = _level,
+            blackouts = _shiftBlackouts, daily = _daily
+        };
+
+        Mission[] _missions;
+        string _missionDay;
+        readonly bool[] _missionSaid = new bool[DailyMissions.PerDay];
+
+        /// <summary>A banner the moment the shift so far finishes one of today's missions (it is counted at the end).</summary>
+        void UpdateMissions()
+        {
+            if (IsDemo || _missions == null)
+                return;
+
+            ShiftTally shift = Tally(_score.TotalScore);
+            for (int i = 0; i < _missions.Length; i++)
+            {
+                if (_missionSaid[i] || _missions[i].Kind == MissionKind.Daily) // that one is done by starting
+                    continue;
+
+                int before = _profile.MissionProgress(_missionDay, i);
+                if (before >= _missions[i].Target || DailyMissions.Advance(_missions[i], before, shift) < _missions[i].Target)
+                    continue;
+
+                _missionSaid[i] = true;
+                hud.FlashBanner(Loc.T(Txt.MissionDoneNote), 2.5f);
+                audioService.Play(GameSfx.ComboBonus);
+            }
         }
 
         static string CupSetName(string id)
@@ -1546,6 +1576,9 @@ namespace NightCafe.Core
             _shiftShooed = 0;
             _shiftRepaired = 0;
             _shiftBlackouts = 0;
+            _missionDay = DailyChallenge.Today;
+            _missions = DailyMissions.For(_missionDay);
+            System.Array.Clear(_missionSaid, 0, _missionSaid.Length);
 
             ResetRoundState();
             _level = 1;
@@ -1977,6 +2010,7 @@ namespace NightCafe.Core
         void Relocalize()
         {
             Loc.Set(_settings.Language);
+            ApplyCupSet(); // the menu row's words
             hud.Relocalize();
             titleToggles.Render();
             RenderOrderPanel();
@@ -1997,8 +2031,8 @@ namespace NightCafe.Core
 
         void ApplyCupSet()
         {
-            CupSet set = CupSetCatalog.All[CupSetCatalog.IndexOf(_profile.SelectedCupSet)];
-            CupSkin.Dress(set.BaseColour, set.Tint);
+            CupSkin.Dress(CupSetCatalog.IndexOf(_profile.SelectedCupSet));
+            menu.SetCups(Loc.F(Txt.CupsRow, CupSetName(_profile.SelectedCupSet)));
         }
 
         void ApplySkin()
