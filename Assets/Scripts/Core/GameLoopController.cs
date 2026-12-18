@@ -52,6 +52,7 @@ namespace NightCafe.Core
         [SerializeField] FlashFx neonFlash;
         [SerializeField] FlashFx screenDim;
         [SerializeField] SpriteSequenceFx neonCat;
+        [SerializeField] WindowLifeView windowLife; // 1.3.0: weather on the glass, the night moving on
         [SerializeField] ClockWidget clock;
         [SerializeField] TitleToggleView titleToggles;
         [SerializeField] AudioService audioService;
@@ -926,8 +927,15 @@ namespace NightCafe.Core
             hud.FlashBanner(Loc.F(Txt.LevelBanner, level), levelBannerSeconds);
             audioService.Play(GameSfx.LevelUp);
             neonFlash.Flash(); // 1.2.0: the bar neon marks a new level too
+            SetNight(level);
             if (level >= 5)
                 Grant(Award.Level5);
+        }
+
+        void SetNight(int level)
+        {
+            if (windowLife != null)
+                windowLife.SetLevel(level);
         }
 
         void RenderLadder(int side)
@@ -1247,6 +1255,7 @@ namespace NightCafe.Core
             titleToggles.SetDaily(_profile.DailyDone(DailyChallenge.Today), _profile.DailyScore(DailyChallenge.Today));
             titleToggles.SetSkinHint(NextSkinHint());
             LeaveDemo();
+            SetNight(1);
             _flow.EnteredTitle(Time.time);
             spawner.SpawningEnabled = false;
             spawner.DespawnAll();
@@ -1312,6 +1321,7 @@ namespace NightCafe.Core
 
             ResetRoundState();
             _level = 1;
+            SetNight(1);
             hud.SetLevel(1);
             barista.SetVisible(true);
             RenderOrderPanel(); // the flow is already Playing here; ResetRoundState could not show it before
