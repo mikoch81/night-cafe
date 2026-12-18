@@ -26,6 +26,7 @@ MonoBehaviour:
   catHiss: {fileID: 0}
   levelUp: {fileID: 0}
   machineFrenzy: {fileID: 0}
+  thunder: {fileID: 0}
   rushCrowd: []
   rushCrowdOffsetDb: -8
   rushAmbienceBoostDb: 6

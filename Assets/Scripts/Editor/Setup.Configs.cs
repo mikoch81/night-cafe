@@ -196,6 +196,7 @@ namespace NightCafe.EditorTools
             config.catHiss = LoadClip("sfx_cat_hiss", ArtAudioDir, tool);
             config.levelUp = LoadClip("sfx_level_up", ArtAudioDir, tool);
             config.machineFrenzy = LoadClip("sfx_machine_frenzy", ArtAudioDir, tool);
+            config.thunder = LoadClip("sfx_thunder", ArtAudioDir, tool);
             config.rushCrowd = new[]
             {
                 LoadClip("sfx_crowd_1", ArtAudioDir, tool), LoadClip("sfx_crowd_2", ArtAudioDir, tool),

@@ -729,7 +729,9 @@ namespace NightCafe.Core
             _blackoutNextFlash = 2f;
             if (windowLife != null)
                 windowLife.Lightning();
-            audioService.Play(GameSfx.LadderBreak);
+            audioService.Play(GameSfx.Thunder);
+            audioService.Play(GameSfx.CatHiss);
+            cat.Bolt(); // startled by the strike; cosmetic, no stain is wiped
             _haptics.Pattern(HapticPatterns.Pulses(2, audioConfig.missHapticMs, 60));
             hud.SetCountdown(Txt.Blackout, Mathf.CeilToInt(_blackoutLeft));
             Say(Quip.BlackoutStart);
@@ -2042,6 +2044,8 @@ namespace NightCafe.Core
         {
             CupSkin.Dress(CupSetCatalog.IndexOf(_profile.SelectedCupSet));
             menu.SetCups(Loc.F(Txt.CupsRow, CupSetName(_profile.SelectedCupSet)));
+            if (_orders != null)
+                RenderOrderPanel();
         }
 
         void ApplySkin()
