@@ -22,7 +22,8 @@ namespace NightCafe.Tests
         {
             var seen = new HashSet<Award>();
             foreach (string name in new[] { "pierwsza_zmiana", "wynik_100", "wynik_250", "wynik_500", "wynik_1000",
-                         "seria_25", "seria_50", "straszna_dziesiatka", "poziom_5", "zamowienia_50", "pogromca_papriki" })
+                         "seria_25", "seria_50", "straszna_dziesiatka", "poziom_5", "zamowienia_50", "pogromca_papriki",
+                         "zloty_kubek", "po_ciemku", "staly_bywalec", "pelny_kredens" })
             {
                 Assert.IsTrue(Awards.TryMatch("achievement_" + name, out Award award), name);
                 seen.Add(award);
@@ -32,7 +33,8 @@ namespace NightCafe.Tests
 
             seen.Clear();
             foreach (string name in new[] { "first_shift", "score_100", "score_250", "score_500", "score_1000",
-                         "streak_25", "streak_50", "terrible_ten", "level_5", "orders_50", "paprika_tamer" })
+                         "streak_25", "streak_50", "terrible_ten", "level_5", "orders_50", "paprika_tamer",
+                         "golden_cup", "lights_out", "regular", "full_cupboard" })
             {
                 Assert.IsTrue(Awards.TryMatch("achievement_" + name, out Award award), name);
                 seen.Add(award);

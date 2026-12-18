@@ -80,7 +80,7 @@ namespace NightCafe.EditorTools
             // adds two cards (Play Games ranking, trophies) that the painted style pins beside the skin.
             const float toggleStep = 2.45f;
             const float toggleSize = 5.2f;
-            var toggleCards = new SpriteRenderer[7];
+            var toggleCards = new SpriteRenderer[8];
             for (int i = 0; i < toggleCards.Length; i++)
                 toggleCards[i] = Prop($"Card_{i}", togglesGo.transform, new Vector2((i - 1.5f) * toggleStep, 0f));
             TMP_Text musicLabel = WorldText("MusicToggle", togglesGo.transform, new Vector2(-1.5f * toggleStep, 0f),
@@ -99,6 +99,9 @@ namespace NightCafe.EditorTools
             TMP_Text dailyLabel = WorldText("DailyCard", togglesGo.transform, new Vector2(4.5f * toggleStep, 0f),
                 "DAILY", toggleSize, monoFont, ActiveAmber, 0, new Vector2(2.4f, 1f));
 
+            TMP_Text missionsLabel = WorldText("MissionsCard", togglesGo.transform, new Vector2(5.5f * toggleStep, 0f),
+                "TASKS", toggleSize, monoFont, ActiveAmber, 0, new Vector2(2.4f, 1f));
+
             var toggles = togglesGo.AddComponent<TitleToggleView>();
             SetSerialized(toggles, so =>
             {
@@ -110,6 +113,7 @@ namespace NightCafe.EditorTools
                 so.FindProperty("awardsLabel").objectReferenceValue = awardsLabel;
                 Fill(so.FindProperty("onlineCards"), new[] { toggleCards[4], toggleCards[5] });
                 so.FindProperty("dailyLabel").objectReferenceValue = dailyLabel;
+                so.FindProperty("missionsLabel").objectReferenceValue = missionsLabel;
                 so.FindProperty("hitSize").vector2Value = new Vector2(2.3f, 0.9f);
                 so.FindProperty("onColor").colorValue = ActiveAmber;
                 so.FindProperty("offColor").colorValue = InactiveAmber;
@@ -142,6 +146,10 @@ namespace NightCafe.EditorTools
                 "BEST 000", 5f, monoFont, ActiveAmber, 0, new Vector2(8f, 0.9f));
             TMP_Text gameOverFooter = WorldText("GameOverFooter", resultGroup.transform, new Vector2(0f, -1.6f),
                 "TAP TO RESTART", 4.2f, monoFont, ActiveAmber, 0, new Vector2(8f, 1.4f));
+            // Under the paper, on the dimmed café: amber like the HUD, not ink.
+            TMP_Text gameOverShare = WorldText("GameOverShare", resultGroup.transform, new Vector2(0f, -2.95f),
+                "[ SHARE ]", 4.6f, monoFont, ActiveAmber, 0, new Vector2(4f, 0.7f));
+            gameOverShare.gameObject.SetActive(false);
             gameOverPanel.SetActive(false);
 
             // --- Menu (review 2026-09-26) ---------------------------------------
@@ -168,6 +176,7 @@ namespace NightCafe.EditorTools
                 so.FindProperty("gameOverScore").objectReferenceValue = gameOverScore;
                 so.FindProperty("gameOverRecord").objectReferenceValue = gameOverRecord;
                 so.FindProperty("gameOverFooter").objectReferenceValue = gameOverFooter;
+                so.FindProperty("gameOverShare").objectReferenceValue = gameOverShare;
                 so.FindProperty("fpsText").objectReferenceValue = fps;
                 so.FindProperty("levelText").objectReferenceValue = level;
                 so.FindProperty("bannerRoot").objectReferenceValue = banner;
@@ -186,7 +195,7 @@ namespace NightCafe.EditorTools
                 resultGroup = resultGroup.transform,
                 brewTag = brewTag.transform,
                 titleSign = titleSign,
-                toggleLabels = new[] { musicLabel, soundLabel, hapticsLabel, skinLabel, onlineLabel, awardsLabel, dailyLabel },
+                toggleLabels = new[] { musicLabel, soundLabel, hapticsLabel, skinLabel, onlineLabel, awardsLabel, dailyLabel, missionsLabel },
                 toggleCards = toggleCards,
                 demoBacking = demoBacking,
                 resultCard = resultCard,
@@ -304,6 +313,8 @@ namespace NightCafe.EditorTools
                 font, ActiveAmber, MenuTextOrder, new Vector2(6f, 5.8f));
             list.alignment = TextAlignmentOptions.Top;
             TMP_Text back = Row("BackRow", scoresPage.transform, -3.35f, "BACK");
+            TMP_Text cups = Row("CupsRow", scoresPage.transform, -2.5f, "CUPS  CLASSIC"); // the missions page only
+            cups.gameObject.SetActive(false);
             scoresPage.SetActive(false);
             panel.SetActive(false);
 
@@ -325,9 +336,10 @@ namespace NightCafe.EditorTools
                 so.FindProperty("scoresPage").objectReferenceValue = scoresPage;
                 so.FindProperty("scoresText").objectReferenceValue = list;
                 so.FindProperty("backRow").objectReferenceValue = back;
+                so.FindProperty("cupsRow").objectReferenceValue = cups;
             });
 
-            return (view, card, new[] { header, resume, music, sound, mode, scores, online, language, endShift, quit, list, back });
+            return (view, card, new[] { header, resume, music, sound, mode, scores, online, language, endShift, quit, list, back, cups });
         }
 
         /// <summary>A hidden sprite slot the applier fills from the style (Hud layer, under the text).</summary>

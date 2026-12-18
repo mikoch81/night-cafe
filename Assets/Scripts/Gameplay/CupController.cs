@@ -23,6 +23,16 @@ namespace NightCafe.Gameplay
         }
 
         public static void Clear() => Style = null;
+
+        /// <summary>1.3.0 cup sets (Mode A): which painted cup is the base, and its tint.</summary>
+        public static int BaseColour { get; private set; }
+        public static Color SetTint { get; private set; } = Color.white;
+
+        public static void Dress(int baseColour, Color tint)
+        {
+            BaseColour = baseColour;
+            SetTint = tint;
+        }
     }
 
     /// <summary>
@@ -88,8 +98,8 @@ namespace NightCafe.Gameplay
 
             if (CupSkin.Style != null && spriteRenderer != null)
             {
-                spriteRenderer.sprite = CupSkin.Style.CupFor(0);
-                spriteRenderer.color = CupSkin.DefaultTint;
+                spriteRenderer.sprite = CupSkin.Style.CupFor(CupSkin.BaseColour);
+                spriteRenderer.color = CupSkin.DefaultTint * CupSkin.SetTint;
                 transform.localScale = Vector3.one * CupSkin.Scale;
             }
 

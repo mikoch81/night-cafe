@@ -26,6 +26,9 @@ namespace NightCafe.UI
         [SerializeField] TMP_Text gameOverScore;
         [SerializeField] TMP_Text gameOverRecord;
         [SerializeField] TMP_Text gameOverFooter;
+        [Tooltip("1.3.0: SHARE under the daily challenge's result; opens the system share sheet.")]
+        [SerializeField] TMP_Text gameOverShare;
+        [SerializeField] Vector2 shareHitSize = new(3.6f, 0.7f);
         [SerializeField] TMP_Text fpsText;
 
         [Header("Levels and café events (1.1.0)")]
@@ -285,8 +288,17 @@ namespace NightCafe.UI
             SetPanel(gameOverPanel, false);
         }
 
-        public void ShowGameOver(int displayScore, int bestDisplay, bool newRecord, string unlockedSkin, int rank, string note = null)
+        /// <summary>True when the tap (a point in the LCD scene) is on the SHARE line of the result card.</summary>
+        public bool ShareHit(Vector3 lcdPoint) => LcdHit.Hits(gameOverShare, lcdPoint, shareHitSize);
+
+        public void ShowGameOver(int displayScore, int bestDisplay, bool newRecord, string unlockedSkin, int rank, string note = null, bool share = false)
         {
+            if (gameOverShare != null)
+            {
+                gameOverShare.gameObject.SetActive(share);
+                gameOverShare.text = $"[ {Loc.T(Txt.Share)} ]";
+            }
+
             SetPanel(titlePanel, false);
             SetPanel(demoPanel, false);
             SetPanel(gameOverPanel, true);

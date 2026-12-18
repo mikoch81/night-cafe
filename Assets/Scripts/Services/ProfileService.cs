@@ -121,6 +121,24 @@ namespace NightCafe.Services
         /// <summary>1.2.0 daily challenge: the UTC day (yyyy-MM-dd) of the last scored attempt, and its score.</summary>
         public string dailyDate = "";
         public int dailyScore;
+
+        /// <summary>1.3.0 totals.</summary>
+        public int tipsCollected;
+        public int goldenCaught;
+
+        /// <summary>1.3.0 daily missions: the UTC day the progress belongs to, and the progress per mission.</summary>
+        public string missionDay = "";
+        public int[] missionProgress = new int[DailyMissions.PerDay];
+        public int missionsDone;
+        /// <summary>Days in a row with a finished mission; streakDay is the last of them.</summary>
+        public int dayStreak;
+        public string streakDay = "";
+
+        public List<string> unlockedCupSets = new();
+        public string selectedCupSet = "";
+
+        /// <summary>The app version that last asked for a Play review (this device only, never merged).</summary>
+        public string reviewAsked = "";
     }
 
     /// <summary>
@@ -148,12 +166,120 @@ namespace NightCafe.Services
         public int LongestStreak => _data.longestStreak;
         public int HighestLevel => _data.highestLevel;
 
-        public void RecordShift(int cups, int streak, int level)
+        public int TipsCollected => _data.tipsCollected;
+        public int GoldenCaught => _data.goldenCaught;
+
+        public void RecordShift(int cups, int streak, int level, int tips = 0, int golden = 0)
         {
             _data.shiftsPlayed++;
             _data.cupsCaught += Math.Max(0, cups);
             _data.longestStreak = Math.Max(_data.longestStreak, streak);
             _data.highestLevel = Math.Max(_data.highestLevel, level);
+            _data.tipsCollected += Math.Max(0, tips);
+            _data.goldenCaught += Math.Max(0, golden);
+            Persist();
+        }
+
+        // ------------------------------------------------------------------ daily missions, cup sets (1.3.0)
+
+        public int MissionsDone => _data.missionsDone;
+
+        public int MissionProgress(string day, int index) => _data.missionDay == day ? _data.missionProgress[index] : 0;
+
+        /// <summary>Days in a row with a finished mission, 0 once a day was skipped.</summary>
+        public int DayStreak(string today) => DailyMissions.LiveStreak(_data.streakDay, _data.dayStreak, today);
+
+        /// <summary>
+        /// Counts a finished shift towards the day's missions. Returns how many it finished;
+        /// `newSets` gets the cup sets that earned (`winter`: the player's local season).
+        /// </summary>
+        public int AdvanceMissions(string day, in ShiftTally shift, bool winter, List<string> newSets)
+        {
+            if (_data.missionDay != day)
+            {
+                _data.missionDay = day;
+                Array.Clear(_data.missionProgress, 0, _data.missionProgress.Length);
+            }
+
+            Mission[] missions = DailyMissions.For(day);
+            int finished = 0;
+            for (int i = 0; i < missions.Length; i++)
+            {
+                int after = DailyMissions.Advance(missions[i], _data.missionProgress[i], shift);
+                if (after == _data.missionProgress[i])
+                    continue;
+
+                _data.missionProgress[i] = after;
+                if (after >= missions[i].Target)
+                    finished++;
+            }
+
+            if (finished > 0)
+            {
+                _data.missionsDone += finished;
+                _data.dayStreak = DailyMissions.Streak(_data.streakDay, _data.dayStreak, day);
+                _data.streakDay = day;
+            }
+
+            UnlockEarnedCupSets(DayStreak(day), winter, newSets);
+            Persist();
+            return finished;
+        }
+
+        readonly List<string> _earned = new();
+
+        bool UnlockEarnedCupSets(int streak, bool winter, List<string> newSets = null)
+        {
+            newSets?.Clear();
+            CupSetCatalog.Earned(_data.missionsDone, streak, winter, _earned);
+            bool any = false;
+            foreach (string id in _earned)
+            {
+                if (IsCupSetUnlocked(id))
+                    continue;
+
+                _data.unlockedCupSets.Add(id);
+                newSets?.Add(id);
+                any = true;
+            }
+
+            return any;
+        }
+
+        public bool IsCupSetUnlocked(string id) => id == CupSetCatalog.DefaultId || _data.unlockedCupSets.Contains(id);
+
+        public bool AllCupSetsUnlocked => _data.unlockedCupSets.Count >= CupSetCatalog.All.Count - 1;
+
+        public string SelectedCupSet =>
+            IsCupSetUnlocked(_data.selectedCupSet) && CupSetCatalog.IndexOf(_data.selectedCupSet) >= 0
+                ? _data.selectedCupSet
+                : CupSetCatalog.DefaultId;
+
+        /// <summary>Cycles to the next unlocked cup set in catalogue order.</summary>
+        public string SelectNextCupSet()
+        {
+            IReadOnlyList<CupSet> all = CupSetCatalog.All;
+            int start = CupSetCatalog.IndexOf(SelectedCupSet);
+            for (int step = 1; step < all.Count; step++)
+            {
+                string candidate = all[(start + step) % all.Count].Id;
+                if (IsCupSetUnlocked(candidate))
+                {
+                    _data.selectedCupSet = candidate;
+                    Persist();
+                    break;
+                }
+            }
+
+            return SelectedCupSet;
+        }
+
+        /// <summary>Play's review card: from the fifth shift on, once per app version.</summary>
+        public bool ReviewDue(string version) => _data.shiftsPlayed >= 5 && _data.reviewAsked != version;
+
+        public void MarkReviewAsked(string version)
+        {
+            _data.reviewAsked = version;
             Persist();
         }
 
@@ -365,6 +491,42 @@ namespace NightCafe.Services
             changed |= TakeMax(ref _data.cupsCaught, other.cupsCaught);
             changed |= TakeMax(ref _data.longestStreak, other.longestStreak);
             changed |= TakeMax(ref _data.highestLevel, other.highestLevel);
+            changed |= TakeMax(ref _data.tipsCollected, other.tipsCollected);
+            changed |= TakeMax(ref _data.goldenCaught, other.goldenCaught);
+            changed |= TakeMax(ref _data.missionsDone, other.missionsDone);
+
+            // The later day's missions win; the same day keeps the further progress of each.
+            int missionDay = string.CompareOrdinal(other.missionDay, _data.missionDay);
+            if (missionDay > 0)
+            {
+                _data.missionDay = other.missionDay;
+                Array.Copy(other.missionProgress, _data.missionProgress, DailyMissions.PerDay);
+                changed = true;
+            }
+            else if (missionDay == 0)
+            {
+                for (int i = 0; i < DailyMissions.PerDay; i++)
+                    changed |= TakeMax(ref _data.missionProgress[i], other.missionProgress[i]);
+            }
+
+            int streakDay = string.CompareOrdinal(other.streakDay, _data.streakDay);
+            if (streakDay > 0 || (streakDay == 0 && other.dayStreak > _data.dayStreak))
+            {
+                _data.streakDay = other.streakDay;
+                _data.dayStreak = other.dayStreak;
+                changed = true;
+            }
+
+            foreach (string set in other.unlockedCupSets)
+            {
+                if (CupSetCatalog.IndexOf(set) >= 0 && !IsCupSetUnlocked(set))
+                {
+                    _data.unlockedCupSets.Add(set);
+                    changed = true;
+                }
+            }
+
+            changed |= UnlockEarnedCupSets(0, false); // the merged mission count may pass a threshold
 
             // yyyy-MM-dd compares as text; the same day keeps the better of two "first" attempts.
             int day = string.CompareOrdinal(other.dailyDate ?? "", _data.dailyDate ?? "");
@@ -444,6 +606,13 @@ namespace NightCafe.Services
                 data.schemaVersion = ProfileData.CurrentSchema;
             }
             data.selectedSkin ??= "";
+            data.missionDay ??= "";
+            data.streakDay ??= "";
+            data.selectedCupSet ??= "";
+            data.reviewAsked ??= "";
+            data.unlockedCupSets ??= new List<string>();
+            if (data.missionProgress == null || data.missionProgress.Length != DailyMissions.PerDay)
+                Array.Resize(ref data.missionProgress, DailyMissions.PerDay);
             return data;
         }
     }
