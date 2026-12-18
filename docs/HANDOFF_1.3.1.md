@@ -40,7 +40,7 @@ Testy EditMode 230/230. Żadnej z tych zmian nikt nie widział ani nie słyszał
 - Zwiastun zmontowany na nowo z sesji Michała na 1.3.1: `docs/store/trailer_16x9.mp4` i `trailer_9x16.mp4` (44 s,
   polskie napisy, plansza końcowa z linkiem do Sklepu). Surowe nagrania w `build/trailer/raw131/`.
   W materiale nie ma awarii prądu (zmiana skończyła się przy wejściu na poziom 6), zimowych kubków ani wejścia
-  przy uruchomieniu w pełnej rozdzielczości (pierwszy plik nagrał się pionowo). **Niewgrany na YouTube.**
+  przy uruchomieniu w pełnej rozdzielczości (pierwszy plik nagrał się pionowo). **Na YouTube od 2026-12-18: https://youtu.be/-B2tFHoZ1lI (niepubliczny); w Sklepie dalej link do filmu z 1.0.**
 
 ## Znane braki
 
