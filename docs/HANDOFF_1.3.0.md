@@ -44,8 +44,8 @@ Regular `…EAIQFA` (20), Full cupboard `…EAIQFQ` (30). Razem 235 z 2000 punkt
    `[ UDOSTĘPNIJ ]` po wyzwaniu dnia, prośba o ocenę (po 5 zmianach, przy rekordzie), 59–60 fps.
    Gdy logowanie nie działa: brakuje reguły keep, szukać `ClassNotFoundException` / `NoSuchMethodError` w logcat.
 2. Uwagi Michała do etapów 1–3 i 5 (balans napiwków, złotych kubków i awarii; odstęp wierszy MENU 0,68).
-3. Wersja produkcyjna 5 (1.3.0) zapisana 2026-12-18 (pełne wdrożenie). Przesłana do sprawdzenia przez Michała 2026-12-18;
-   czekamy na Google.
+3. Wersja produkcyjna 5 (1.3.0) zapisana 2026-12-18 (pełne wdrożenie). Przesłana przez Michała i **opublikowana przez Google
+   2026-12-18**; Michał ma ją ze Sklepu na telefonie, wygląda dobrze.
 4. PR #4 `release/1.3.0` → master do scalenia; po wydaniu tag `v1.3.0`.
 5. Po wydaniu: nowe zrzuty i zwiastun, promocja z planu rundy. Zarabianie odłożone (ok. 500 aktywnych urządzeń).
 
