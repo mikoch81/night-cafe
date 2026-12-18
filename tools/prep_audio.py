@@ -34,7 +34,7 @@ SR = 48000
 SFX = {
     "sfx_catch": ("sfx_catch.wav", 0.6, -5.0),
     "sfx_miss": ("sfx_miss.wav", 1.6, -9.0),
-    "sfx_combo": ("sfx_combo.wav", 1.0, -3.0),
+    "sfx_combo": ("sfx_combo.wav", 1.0, -6.0),   # 1.3.1: tips, golden cups and tasks play it far more often
     "sfx_cat": ("sfx_cat.wav", 1.0, -6.0),
     "sfx_gameover": ("sfx_gameover.wav", 2.0, -2.0),
     "sfx_brew_alarm": ("sfx_brew_alarm.wav", 1.0, -2.0),
@@ -47,6 +47,7 @@ SFX = {
     "sfx_cat_hiss": ("sfx_cat_hiss.wav", 1.0, -8.0),
     "sfx_level_up": ("sfx_level_up.wav", 1.0, -4.0),
     "sfx_machine_frenzy": ("sfx_machine_frenzy.wav", 2.0, -4.0),   # 2026-09-26, the terrible ten seconds
+    "sfx_thunder": ("sfx_thunder.wav", 3.0, -5.0),   # 2026-12-18, the blackout (ElevenLabs v3)
 }
 # Rush-hour walla: short takes the game scatters at random over the room tone, so a
 # two-second clip never repeats audibly the way a two-second loop would.

@@ -21,6 +21,8 @@ namespace NightCafe.Gameplay
         [SerializeField] float y = -3.4f;
         [SerializeField] float sleepFrameSeconds = 1.4f;
 
+        const float BoltPace = 2.4f;
+        float _pace = 1f;
         float _elapsed;
         bool _running;
         bool _sleeping;
@@ -52,9 +54,19 @@ namespace NightCafe.Gameplay
             CrossingStarted?.Invoke();
         }
 
+        /// <summary>1.3.1: lightning - Sablé bolts across the floor in a fraction of the usual time.</summary>
+        public void Bolt()
+        {
+            if (_sleeping)
+                return;
+            Play(force: true);
+            _pace = BoltPace;
+        }
+
         public void Stop()
         {
             _running = false;
+            _pace = 1f;
             _sleeping = false;
             transform.localRotation = Quaternion.identity;
             spriteRenderer.enabled = false;
@@ -93,7 +105,7 @@ namespace NightCafe.Gameplay
             if (!_running)
                 return;
 
-            _elapsed += Time.deltaTime;
+            _elapsed += Time.deltaTime * _pace;
             if (_elapsed >= duration)
             {
                 Stop();

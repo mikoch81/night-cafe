@@ -85,6 +85,18 @@ krawędzi. Trzy stłuczki i zmiana skończona. Kot Sablé sprząta — i czasem 
 - EN: `The café comes alive: rain and winter snow on the glass, passing headlights, a night that moves on as you level up. New: golden cups, power cuts lit by lightning, tips left on the counter. Three daily tasks, a day streak and four cup sets to unlock, four new achievements, and you can share your daily challenge score.`
 - PL: `Kawiarnia ożyła: deszcz i zimowy śnieg na szybie, światła aut, noc mijająca z kolejnymi poziomami. Nowości: złote kubki, awarie prądu rozświetlane błyskawicami, napiwki na ladzie. Trzy zadania dnia, seria dni i cztery zestawy kubków do odblokowania, cztery nowe osiągnięcia i udostępnianie wyniku wyzwania dnia.`
 
+## Release notes 1.3.1 (draft)
+
+- EN: `The café now wakes up when you open the game: the neon flickers and the lights click on. Thunder rolls during a power cut and Sablé bolts across the counter. Order cards show your chosen cup set, Miro's speech bubble no longer covers the countdown, and the bonus sounds are quieter.`
+- PL: `Kawiarnia budzi się przy uruchomieniu gry: neon mruga, światła się zapalają. W czasie awarii prądu słychać grzmot, a Sablé przebiega po ladzie. Karta zamówienia pokazuje wybrany zestaw kubków, dymek Miro nie zasłania już odliczania, a dźwięki premii są cichsze.`
+
+## Screenshots 1.3.0 (2026-12-18)
+
+`docs/store/shots/`, 2424x1363, English, staged in the editor's play mode (reflection through `unity cmd eval`,
+`Time.timeScale = 0` at the right moment, `capture_game_view`): title with the TASKS card, a golden cup with a
+tip on the floor, a blackout at a lightning flash, the daily tasks page, mode B with the winter cups. The
+1.0.0 set they replace is in git history. Uploaded to the default (en-US) listing 2026-12-18.
+
 ## Publishing the privacy policy
 
 GitHub Pages from the repo's `docs/` folder is enough (Settings → Pages → Deploy from branch →
@@ -93,7 +105,7 @@ is private, so either make it public or host `privacy.md` as a public Gist / pag
 
 ## Trailer
 
-`docs/store/trailer_16x9.mp4` (38 s, 1080p) and `trailer_9x16.mp4` (stories) — cut by
+`docs/store/trailer_16x9.mp4` (44 s, 1080p; recut 2026-12-18 from a 1.3.1 session, Polish captions; on YouTube since 2026-12-18 as https://youtu.be/-B2tFHoZ1lI, public, not for kids; in the default listing since 2026-12-18, replacing the 1.0 video youtu.be/XVYFcDhV3Os) and `trailer_9x16.mp4` (stories) — cut by
 `tools/make_trailer.py` from a phone screen recording (`adb shell screenrecord`, path written as
 `//sdcard/...` from Git Bash) with the ART lo-fi loop and rain underneath. For the store's promo video
 upload the 16:9 file to YouTube (unlisted is fine) and paste the link in the listing; for testers send

@@ -236,6 +236,33 @@ namespace NightCafe.Core
                         SyncCloudProfile();
                 });
             EnterTitle();
+
+            // 1.3.1: the café wakes up at launch: dark, the bar neon flickers, then the lights click on.
+            _introLeft = IntroSeconds;
+            screenDim.Hold(BlackoutDark);
+            neonFlash.Blink(3, 0.3f);
+        }
+
+        const float IntroSeconds = 1.6f;
+        const float IntroLightsAt = 0.6f; // seconds before the end: the switch clicks and the dark lifts
+        float _introLeft;
+
+        void UpdateIntro(float dt)
+        {
+            if (State != GameState.Title) // a press started the shift (or the demo did): its reset cleared the dim
+            {
+                _introLeft = 0f;
+                return;
+            }
+
+            bool wasDark = _introLeft > IntroLightsAt;
+            _introLeft -= dt;
+            if (wasDark && _introLeft <= IntroLightsAt)
+                audioService.Play(GameSfx.LeverClick);
+            if (_introLeft <= 0f)
+                screenDim.Clear();
+            else
+                screenDim.Hold(BlackoutDark * Mathf.Clamp01(_introLeft / IntroLightsAt));
         }
 
         /// <summary>1.1.1: joins the Play Games copy of the profile into this one, then saves the result back.</summary>
@@ -464,6 +491,9 @@ namespace NightCafe.Core
                 Apply(transition);
                 return;
             }
+
+            if (_introLeft > 0f)
+                UpdateIntro(dt);
 
             if (State is GameState.Playing or GameState.Breather)
             {
@@ -729,7 +759,9 @@ namespace NightCafe.Core
             _blackoutNextFlash = 2f;
             if (windowLife != null)
                 windowLife.Lightning();
-            audioService.Play(GameSfx.LadderBreak);
+            audioService.Play(GameSfx.Thunder);
+            audioService.Play(GameSfx.CatHiss);
+            cat.Bolt(); // startled by the strike; cosmetic, no stain is wiped
             _haptics.Pattern(HapticPatterns.Pulses(2, audioConfig.missHapticMs, 60));
             hud.SetCountdown(Txt.Blackout, Mathf.CeilToInt(_blackoutLeft));
             Say(Quip.BlackoutStart);
@@ -2042,6 +2074,8 @@ namespace NightCafe.Core
         {
             CupSkin.Dress(CupSetCatalog.IndexOf(_profile.SelectedCupSet));
             menu.SetCups(Loc.F(Txt.CupsRow, CupSetName(_profile.SelectedCupSet)));
+            if (_orders != null)
+                RenderOrderPanel();
         }
 
         void ApplySkin()

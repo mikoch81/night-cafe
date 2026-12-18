@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""Cuts the closed-test trailer from a phone screen recording of one session.
+"""Cuts the trailer from phone screen recordings of one session (the 1.0 closed-test cut is in git history).
 
-    py -3.12 tools/make_trailer.py build/trailer/take1.mp4
+    py -3.12 tools/make_trailer.py build/trailer/raw131/nc131_2.mp4 build/trailer/raw131/nc131_3.mp4
+
+Start screenrecord with the game already on screen: started on the portrait home screen it
+records the landscape game letterboxed at a quarter of the pixels.
 
 Segments are (source in, out, caption) pairs below; the logo and the end card are drawn with
 Pillow, the cut, the letterbox, the captions in the bottom band and the game's own lo-fi
@@ -27,14 +30,18 @@ BG = (0x12, 0x0b, 0x08)
 BAND = (0x2d, 0x28, 0x24)      # the recording's own background around the console
 AMBER = (255, 201, 102)
 CREAM = (246, 234, 210)
-LINK = "play.google.com/apps/testing/com.mikoch81.nightcafe"
+LINK = "play.google.com/store/apps/details?id=com.mikoch81.nightcafe"
 
-# (in, out) seconds in the take, and the caption shown in the band below the console
+# (take, in, out): the take's place on the command line and seconds in it; then the caption
+# shown in the band below the console
 SEGMENTS = [
-    (38.5, 42.5, "Nocna kawiarnia w kieszeni"),
-    (78.0, 90.3, "Łap kubki na tacę, zanim spadną z lady"),
-    (90.3, 94.5, "Trzy stłuczki i koniec zmiany"),
-    (102.0, 113.0, "Tryb B: podawaj tylko kolor z zamówienia"),
+    (1, 9.0, 12.0, "Nocna kawiarnia w kieszeni"),
+    (0, 56.0, 63.0, "Łap kubki na tacę, zanim spadną z lady"),
+    (0, 101.0, 108.0, "Złote kubki w godzinie szczytu"),
+    (0, 137.5, 141.5, "Napiwki, koty i zadania dnia"),
+    (1, 36.0, 46.0, "Tryb B: podawaj tylko kolor z zamówienia"),
+    (0, 166.3, 169.3, "Pobij swój rekord"),
+    (1, 4.5, 7.5, "Pobij swój rekord"),  # the result card again: Play's review sheet covered it the first time
 ]
 LOGO_SECONDS = 2.5
 END_SECONDS = 4.5
@@ -64,9 +71,8 @@ def end_card(size, portrait):
     lines = [
         ("NIGHT CAFÉ", head, AMBER, 0.28),
         ("Android · za darmo · bez reklam · offline", body, CREAM, 0.44),
-        ("Zamknięty test — dołącz na Gmailu:", body, CREAM, 0.56),
+        ("Pobierz z Google Play:", body, CREAM, 0.56),
         (LINK, small, AMBER, 0.65),
-        ("wystarczy kliknąć „Zostań testerem” (działa też na iPhonie)", small, (170, 150, 120), 0.74),
     ]
     for text, font, colour, y in lines:
         tw = draw.textlength(text, font=font)
@@ -74,7 +80,7 @@ def end_card(size, portrait):
     return card
 
 
-def build(take, portrait):
+def build(takes, portrait):
     size = (1080, 1920) if portrait else (1920, 1080)
     w, h = size
     tag = "_story" if portrait else ""
@@ -94,8 +100,8 @@ def build(take, portrait):
 
     inputs = ["-loop", "1", "-t", str(LOGO_SECONDS), "-i", logo_png]
     filters = [f"[0:v]scale={w}:{h},fps=30,format=yuv420p,fade=t=in:st=0:d=0.6[v0]"]
-    for i, (start, end, caption) in enumerate(SEGMENTS, start=1):
-        inputs += ["-ss", str(start), "-t", str(end - start), "-i", take]
+    for i, (take, start, end, caption) in enumerate(SEGMENTS, start=1):
+        inputs += ["-ss", str(start), "-t", str(end - start), "-i", takes[take]]
         text = caption.replace("\\", "\\\\").replace(":", r"\:").replace("'", r"\'")
         filters.append(
             f"[{i}:v]scale={w}:{frame_h},pad={w}:{h}:0:(oh-ih)/2:color={band},fps=30,format=yuv420p,"
@@ -107,7 +113,7 @@ def build(take, portrait):
     chain = "".join(f"[v{i}]" for i in range(n + 1))
     filters.append(f"{chain}concat=n={n + 1}:v=1:a=0[video]")
 
-    total = LOGO_SECONDS + sum(e - s for s, e, _ in SEGMENTS) + END_SECONDS
+    total = LOGO_SECONDS + sum(e - s for _, s, e, _ in SEGMENTS) + END_SECONDS
     inputs += ["-stream_loop", "-1", "-i", MUSIC, "-stream_loop", "-1", "-i", RAIN]
     filters.append(
         f"[{n + 1}:a]atrim=0:{total},volume=0.9,afade=t=in:st=0:d=1.5,afade=t=out:st={total - 2.5}:d=2.5[m];"
@@ -122,9 +128,9 @@ def build(take, portrait):
 
 
 def main():
-    take = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OUT_DIR, "take1.mp4")
-    build(take, portrait=False)
-    build(take, portrait=True)
+    takes = sys.argv[1:]
+    build(takes, portrait=False)
+    build(takes, portrait=True)
 
 
 if __name__ == "__main__":

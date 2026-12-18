@@ -56,7 +56,8 @@ namespace NightCafe.UI
                 bool painted = _cupSprites != null && colourIndex >= 0 && colourIndex < _cupSprites.Length && _cupSprites[colourIndex] != null;
                 if (painted)
                 {
-                    Sprite cup = _cupSprites[colourIndex];
+                    // 1.3.1: the order shows the cup the player will actually see on the rails
+                    Sprite cup = Gameplay.CupSkin.Style != null ? Gameplay.CupSkin.Cup(colourIndex) : _cupSprites[colourIndex];
                     swatch.sprite = cup;
                     swatch.transform.localScale = new Vector3(_cupScale.x, _cupScale.y, 1f);
                     // The gameplay cups pivot on their foot (they stand on the shelf); in the

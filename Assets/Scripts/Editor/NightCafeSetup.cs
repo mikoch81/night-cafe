@@ -250,10 +250,10 @@ namespace NightCafe.EditorTools
             PlayerSettings.productName = "Night Café";
             PlayerSettings.companyName = "mikoch81";
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.mikoch81.nightcafe");
-            // 1.3.0 = living café, golden cup, blackout, tips, daily tasks (1.2.0 was versionCode 4).
+            // 1.3.1 = thunder, launch intro, quieter bonus sounds (1.3.0 was versionCode 5).
             // Every upload to Play needs a higher versionCode than the last one (1.0.0 was 1).
-            PlayerSettings.bundleVersion = "1.3.0";
-            PlayerSettings.Android.bundleVersionCode = 5;
+            PlayerSettings.bundleVersion = "1.3.1";
+            PlayerSettings.Android.bundleVersionCode = 6;
             // R8 shrinks the Java side and gives Play a mapping file; the classes C# reaches over JNI
             // are kept by Assets/Plugins/Android/proguard-user.txt.
             PlayerSettings.Android.minifyRelease = true;

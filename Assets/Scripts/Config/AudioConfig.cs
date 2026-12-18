@@ -17,7 +17,8 @@ namespace NightCafe.Config
         LadderKnock = 10,
         CatHiss = 11,
         LevelUp = 12,
-        MachineFrenzy = 13
+        MachineFrenzy = 13,
+        Thunder = 14
     }
 
     /// <summary>
@@ -46,6 +47,8 @@ namespace NightCafe.Config
         public AudioClip levelUp;
         [Tooltip("An espresso machine going haywire: the terrible ten seconds (level 5+).")]
         public AudioClip machineFrenzy;
+        [Tooltip("1.3.1: the blackout's lightning. Empty = the ladder crack stands in.")]
+        public AudioClip thunder;
         [Tooltip("Rush-hour walla: short takes scattered at random while it lasts.")]
         public AudioClip[] rushCrowd = new AudioClip[0];
         [Tooltip("Level of the walla takes relative to the SFX, in decibels.")]
@@ -93,6 +96,7 @@ namespace NightCafe.Config
             GameSfx.CatHiss => catHiss,
             GameSfx.LevelUp => levelUp,
             GameSfx.MachineFrenzy => machineFrenzy,
+            GameSfx.Thunder => thunder != null ? thunder : ladderBreak,
             _ => null
         };
     }

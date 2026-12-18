@@ -26,6 +26,7 @@ MonoBehaviour:
   catHiss: {fileID: 8300000, guid: 14120a751ba09ef41bf81522acae1e71, type: 3}
   levelUp: {fileID: 8300000, guid: f2db116dfdb753645b7b55496cc14d95, type: 3}
   machineFrenzy: {fileID: 8300000, guid: 4f9f31b5575a43d4ca04a2afb65a87af, type: 3}
+  thunder: {fileID: 8300000, guid: c379ac4251d1dbe4aa43b41f788895da, type: 3}
   rushCrowd:
   - {fileID: 8300000, guid: 4d39c8a66398bbf4ab80658822b9451b, type: 3}
   - {fileID: 8300000, guid: 4c7fd18cbe8abc9498677749fd4aac40, type: 3}

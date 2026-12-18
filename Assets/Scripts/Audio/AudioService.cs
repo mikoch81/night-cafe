@@ -95,14 +95,26 @@ namespace NightCafe.Audio
             }
         }
 
+        const float SameClipGap = 0.15f;
+        AudioClip _lastClip;
+        float _lastClipAt = -1f;
+
         public void Play(GameSfx sfx)
         {
             if (SfxMuted || (_settings != null && !_settings.SfxEnabled))
                 return;
 
             AudioClip clip = Set.Clip(sfx);
-            if (clip != null)
-                sfxSource.PlayOneShot(clip, config.sfxVolume);
+            if (clip == null)
+                return;
+
+            // 1.3.1: one event can ask for the same clip twice in a frame (a golden cup that also
+            // completes a streak or a task); two copies on top of each other are just 6 dB louder.
+            if (clip == _lastClip && Time.unscaledTime - _lastClipAt < SameClipGap)
+                return;
+            _lastClip = clip;
+            _lastClipAt = Time.unscaledTime;
+            sfxSource.PlayOneShot(clip, config.sfxVolume);
         }
 
         /// <summary>

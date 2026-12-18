@@ -27,6 +27,9 @@ namespace NightCafe.UI
         [Tooltip("The bubble stays inside this rectangle (LCD units, centre-origin): the band between the " +
                  "shelf ends and the score board, where no cup ever passes and the stools stay in view.")]
         [SerializeField] Rect safeArea = new(-6.1f, 1.7f, 12.2f, 1.4f);
+        [Tooltip("1.3.1: the HUD's countdown strip. While it is up the bubble hangs below it instead of over it.")]
+        [SerializeField] GameObject banner;
+        [SerializeField] float bannerClearY = 2.42f;
         [SerializeField] float popSeconds = 0.14f;
         [SerializeField] float fadeSeconds = 0.25f;
 
@@ -107,9 +110,14 @@ namespace NightCafe.UI
             // bottom edge is the one that must stay clear of the cups.
             centre.y = Mathf.Max(safeArea.yMin + _size.y * 0.5f, Mathf.Min(centre.y, safeArea.yMax - _size.y * 0.5f));
 
+            if (banner != null && banner.activeSelf)
+                centre.y = Mathf.Min(centre.y, bannerClearY - _size.y * 0.5f);
+
             transform.localPosition = new Vector3(centre.x, centre.y, transform.localPosition.z);
             if (tail != null)
             {
+                // pushed down beside his head, a tail hanging from the bottom would point at his chest
+                tail.enabled = IsShowing && tail.sprite != null && centre.y - _size.y * 0.5f >= tip.y - 0.1f;
                 // The tail hangs from the body's bottom edge, pointing back at the head.
                 float bottom = -_size.y * 0.5f;
                 float x = Mathf.Clamp(tip.x - centre.x, -_size.x * 0.5f + 0.35f, _size.x * 0.5f - 0.35f);
