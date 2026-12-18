@@ -33,8 +33,10 @@ Regular `…EAIQFA` (20), Full cupboard `…EAIQFQ` (30). Razem 235 z 2000 punkt
 - AAB `build/NightCafe.aab` (72 MB) i `build/NightCafe_mapping.txt`, zbudowane w kopii projektu, żeby nie
   zamykać otwartego edytora. R8 zadziałał (jest plik mapowania).
 - Build z AAB (bundletool, klucz przesyłania) uruchamia się na Pixelu i nie pada przez pierwsze 30 s.
-  **Nie sprawdzone na odblokowanym telefonie:** logowanie do Gier Play, kopia z chmury, tabele i osiągnięcia
-  po R8. To pierwszy punkt testu ze Sklepu.
+- Test wewnętrzny 5 (1.3.0) zainstalowany ze Sklepu na Pixelu 2026-12-18 14:21. Z logcat: logowanie do Gier
+  Play udane („Successfully authorized”, gra znaleziona), wywołania tabel wyników działają, zero
+  `ClassNotFoundException` / `NoSuchMethodError`, czyli reguły R8 wystarczają. Kopii z chmury w logach nie
+  widać, ekran był zablokowany: do potwierdzenia wzrokiem (rekord na tytule).
 - Notatki wydania EN/PL w `docs/store/LISTING.md`.
 
 ## Do zrobienia
