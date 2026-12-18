@@ -85,6 +85,11 @@ krawędzi. Trzy stłuczki i zmiana skończona. Kot Sablé sprząta — i czasem 
 - EN: `The café comes alive: rain and winter snow on the glass, passing headlights, a night that moves on as you level up. New: golden cups, power cuts lit by lightning, tips left on the counter. Three daily tasks, a day streak and four cup sets to unlock, four new achievements, and you can share your daily challenge score.`
 - PL: `Kawiarnia ożyła: deszcz i zimowy śnieg na szybie, światła aut, noc mijająca z kolejnymi poziomami. Nowości: złote kubki, awarie prądu rozświetlane błyskawicami, napiwki na ladzie. Trzy zadania dnia, seria dni i cztery zestawy kubków do odblokowania, cztery nowe osiągnięcia i udostępnianie wyniku wyzwania dnia.`
 
+## Release notes 1.3.1 (draft)
+
+- EN: `The café now wakes up when you open the game: the neon flickers and the lights click on. Thunder rolls during a power cut and Sablé bolts across the counter. Order cards show your chosen cup set, Miro's speech bubble no longer covers the countdown, and the bonus sounds are quieter.`
+- PL: `Kawiarnia budzi się przy uruchomieniu gry: neon mruga, światła się zapalają. W czasie awarii prądu słychać grzmot, a Sablé przebiega po ladzie. Karta zamówienia pokazuje wybrany zestaw kubków, dymek Miro nie zasłania już odliczania, a dźwięki premii są cichsze.`
+
 ## Screenshots 1.3.0 (2026-12-18)
 
 `docs/store/shots/`, 2424x1363, English, staged in the editor's play mode (reflection through `unity cmd eval`,
