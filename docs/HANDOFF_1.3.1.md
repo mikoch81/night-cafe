@@ -35,7 +35,8 @@ Testy EditMode 230/230. Żadnej z tych zmian nikt nie widział ani nie słyszał
 ## Stan po sesji wieczornej 2026-12-18
 
 - AAB 1.3.1 (6) w `build/NightCafe.aab`, zainstalowany na Pixelu przez bundletool (podpis klucza przesyłania:
-  przed instalacją ze Sklepu odinstalować). **Niewgrany do Play Console.**
+  przed instalacją ze Sklepu odinstalować). **Test wewnętrzny 6 (1.3.1) opublikowany 2026-12-18 19:12**
+  (przesłanie jak w 1.2.0: plik z lokalnego serwera 127.0.0.1), opis wydania EN/PL z `docs/store/LISTING.md`. Produkcja: nie.
 - Zwiastun zmontowany na nowo z sesji Michała na 1.3.1: `docs/store/trailer_16x9.mp4` i `trailer_9x16.mp4` (44 s,
   polskie napisy, plansza końcowa z linkiem do Sklepu). Surowe nagrania w `build/trailer/raw131/`.
   W materiale nie ma awarii prądu (zmiana skończyła się przy wejściu na poziom 6), zimowych kubków ani wejścia
