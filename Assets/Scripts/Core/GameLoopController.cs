@@ -236,6 +236,33 @@ namespace NightCafe.Core
                         SyncCloudProfile();
                 });
             EnterTitle();
+
+            // 1.3.1: the café wakes up at launch: dark, the bar neon flickers, then the lights click on.
+            _introLeft = IntroSeconds;
+            screenDim.Hold(BlackoutDark);
+            neonFlash.Blink(3, 0.3f);
+        }
+
+        const float IntroSeconds = 1.6f;
+        const float IntroLightsAt = 0.6f; // seconds before the end: the switch clicks and the dark lifts
+        float _introLeft;
+
+        void UpdateIntro(float dt)
+        {
+            if (State != GameState.Title) // a press started the shift (or the demo did): its reset cleared the dim
+            {
+                _introLeft = 0f;
+                return;
+            }
+
+            bool wasDark = _introLeft > IntroLightsAt;
+            _introLeft -= dt;
+            if (wasDark && _introLeft <= IntroLightsAt)
+                audioService.Play(GameSfx.LeverClick);
+            if (_introLeft <= 0f)
+                screenDim.Clear();
+            else
+                screenDim.Hold(BlackoutDark * Mathf.Clamp01(_introLeft / IntroLightsAt));
         }
 
         /// <summary>1.1.1: joins the Play Games copy of the profile into this one, then saves the result back.</summary>
@@ -464,6 +491,9 @@ namespace NightCafe.Core
                 Apply(transition);
                 return;
             }
+
+            if (_introLeft > 0f)
+                UpdateIntro(dt);
 
             if (State is GameState.Playing or GameState.Breather)
             {
