@@ -32,14 +32,15 @@ namespace NightCafe.EditorTools
                 ActiveAmber, 0, new Vector2(1.9f, 1.2f));
             level.gameObject.SetActive(false);
             GameObject banner = Child("Banner", root);
-            var bannerBackGo = Child("BannerBacking", banner.transform, new Vector2(0f, 2.55f));
-            bannerBackGo.transform.localScale = new Vector3(7.4f, 1.0f, 1f);
+            // 1.3.1: a slimmer strip right under the score board, so Miro's bubble fits beneath it
+            var bannerBackGo = Child("BannerBacking", banner.transform, new Vector2(0f, 2.78f));
+            bannerBackGo.transform.localScale = new Vector3(7.4f, 0.62f, 1f);
             var bannerBack = bannerBackGo.AddComponent<SpriteRenderer>();
             bannerBack.sprite = WhitePixelSprite();
             bannerBack.color = new Color(GlassBlack.r, GlassBlack.g, GlassBlack.b, 0.6f);
             SetSorting(bannerBack, Core.SortingLayers.Hud, PropOrder);
-            TMP_Text bannerText = WorldText("BannerText", banner.transform, new Vector2(0f, 2.55f),
-                "RUSH HOUR", 5.4f, monoFont, ActiveAmber, 0, new Vector2(7f, 0.9f));
+            TMP_Text bannerText = WorldText("BannerText", banner.transform, new Vector2(0f, 2.78f),
+                "RUSH HOUR", 4.4f, monoFont, ActiveAmber, 0, new Vector2(7f, 0.6f));
             banner.SetActive(false);
             best.wordSpacing = 12f; // DSEG's space is a bare segment gap; open it up between BEST and the digits
 
@@ -159,6 +160,7 @@ namespace NightCafe.EditorTools
 
             // --- Miro's speech bubble (1.1.0) -------------------------------------
             (SpeechBubbleView bubble, TMP_Text bubbleText) = BuildSpeechBubble(root, monoFont);
+            SetSerialized(bubble, so => so.FindProperty("banner").objectReferenceValue = banner);
 
             // --- Debug overlay --------------------------------------------------
             TMP_Text fps = BuildDebugCanvas(monoFont);
