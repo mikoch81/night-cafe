@@ -90,7 +90,7 @@ krawędzi. Trzy stłuczki i zmiana skończona. Kot Sablé sprząta — i czasem 
 `docs/store/shots/`, 2424x1363, English, staged in the editor's play mode (reflection through `unity cmd eval`,
 `Time.timeScale = 0` at the right moment, `capture_game_view`): title with the TASKS card, a golden cup with a
 tip on the floor, a blackout at a lightning flash, the daily tasks page, mode B with the winter cups. The
-1.0.0 set they replace is in git history. Not yet uploaded to the listing.
+1.0.0 set they replace is in git history. Uploaded to the default (en-US) listing 2026-12-18.
 
 ## Publishing the privacy policy
 
