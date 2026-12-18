@@ -105,7 +105,7 @@ is private, so either make it public or host `privacy.md` as a public Gist / pag
 
 ## Trailer
 
-`docs/store/trailer_16x9.mp4` (38 s, 1080p) and `trailer_9x16.mp4` (stories) — cut by
+`docs/store/trailer_16x9.mp4` (44 s, 1080p; recut 2026-12-18 from a 1.3.1 session, Polish captions, not yet on YouTube) and `trailer_9x16.mp4` (stories) — cut by
 `tools/make_trailer.py` from a phone screen recording (`adb shell screenrecord`, path written as
 `//sdcard/...` from Git Bash) with the ART lo-fi loop and rain underneath. For the store's promo video
 upload the 16:9 file to YouTube (unlisted is fine) and paste the link in the listing; for testers send

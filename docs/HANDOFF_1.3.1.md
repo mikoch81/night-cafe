@@ -32,6 +32,15 @@ Testy EditMode 230/230. Żadnej z tych zmian nikt nie widział ani nie słyszał
 3. Wydanie 1.3.1: versionCode 6, AAB w kopii projektu (jak w 1.3.0), test wewnętrzny, produkcja.
 4. Treści promocyjne w Console na zimowy motyw, po zwiastunie.
 
+## Stan po sesji wieczornej 2026-12-18
+
+- AAB 1.3.1 (6) w `build/NightCafe.aab`, zainstalowany na Pixelu przez bundletool (podpis klucza przesyłania:
+  przed instalacją ze Sklepu odinstalować). **Niewgrany do Play Console.**
+- Zwiastun zmontowany na nowo z sesji Michała na 1.3.1: `docs/store/trailer_16x9.mp4` i `trailer_9x16.mp4` (44 s,
+  polskie napisy, plansza końcowa z linkiem do Sklepu). Surowe nagrania w `build/trailer/raw131/`.
+  W materiale nie ma awarii prądu (zmiana skończyła się przy wejściu na poziom 6), zimowych kubków ani wejścia
+  przy uruchomieniu w pełnej rozdzielczości (pierwszy plik nagrał się pionowo). **Niewgrany na YouTube.**
+
 ## Znane braki
 
 - Gdy Miro stoi na taborecie, dwuwierszowy dymek pod paskiem na 2–3 s zasłania koniec górnej półki po jego stronie.
