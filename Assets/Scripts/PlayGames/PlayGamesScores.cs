@@ -1,3 +1,6 @@
+// The plugin compiles PlayGamesPlatform for Android only; on any other active build target
+// (a fresh clone opens on Standalone) this backend is left out and the game stays offline.
+#if UNITY_ANDROID
 using System;
 using System.Text;
 using GooglePlayGames;
@@ -205,3 +208,4 @@ namespace NightCafe.PlayGames
             mode == GameMode.B ? PlayGamesIds.LeaderboardModeB : PlayGamesIds.LeaderboardModeA;
     }
 }
+#endif
